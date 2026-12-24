@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-app="azm" data-version="1.2.0">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azm · Gym and food</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="attach.css">
+<link rel="stylesheet" href="side.css">
+<link rel="stylesheet" href="../web/boot.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" data-a="page" data-id="today"><img src="icon.svg" alt="" width="26" height="26"><b id="brandName">Azm</b></button>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="tools">
+    <button class="icon" id="langBtn"></button>
+    <button class="icon" id="undoBtn">↶</button>
+    <button class="icon" id="redoBtn">↷</button>
+    <button class="icon" id="themeBtn">◐</button>
+  </div>
+</header>
+<main id="view" tabindex="-1"><div class="loading">Loading…</div></main>
+<div id="timer" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<div id="tip" role="tooltip" hidden></div>
+<div id="print"></div>
+<script src="attach.js"></script>
+<script type="module" src="boot.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

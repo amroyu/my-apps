@@ -1,0 +1,9 @@
+// Keeps the pages on the phone, so the apps open without internet. Only the site's own files: data never passes through here.
+const NAME = 'bawaba-d42c741954', FILES = ["./","khazna/","daftar/","azm/","shell.css","icon.svg","web/on-mac.svg","web/boot.css","web/merge.js","web/account.js","web/store.js","web/apps.js","web/words.js","web/shell.js","icon-180.png","khazna/app.js","khazna/attach.css","khazna/attach.js","khazna/calc.js","khazna/charts.js","khazna/export.js","khazna/icon.svg","khazna/library-page.js","khazna/library.css","khazna/side.css","khazna/side.js","khazna/styles.css","khazna/boot.js","daftar/app.js","daftar/assistant.js","daftar/attach.css","daftar/attach.js","daftar/calc.js","daftar/charts.js","daftar/export.js","daftar/icon.svg","daftar/library-page.js","daftar/library.css","daftar/side.css","daftar/side.js","daftar/styles.css","daftar/boot.js","azm/app.js","azm/attach.css","azm/attach.js","azm/body.js","azm/calc.js","azm/charts.js","azm/core.js","azm/export.js","azm/food.js","azm/icon.svg","azm/inbody.js","azm/library.js","azm/metrics.js","azm/more.js","azm/pdf.js","azm/photos.js","azm/plans.js","azm/sheet.js","azm/shelf.js","azm/side.css","azm/side.js","azm/styles.css","azm/today.js","azm/trend.js","azm/zoom.js","azm/boot.js"];
+self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n.startsWith('bawaba-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(caches.open(NAME).then(c => c.match(e.request, { ignoreSearch: true })).then(hit => hit || fetch(e.request)));
+});
