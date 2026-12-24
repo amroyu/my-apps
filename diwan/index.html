@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-app="diwan" data-version="1.19.0">
+<head>
+  <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="diwan-token" content="">
+  <meta name="color-scheme" content="light dark">
+  <title>Diwan</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="attach.css">
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="../web/boot.css">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <nav class="side" aria-label="Main">
+      <a class="brand" href="#/today" aria-label="Diwan, Today">
+        <span class="brand-mark" aria-hidden="true">د</span>
+        <span class="brand-text"><b>Diwan</b><small>ديوان</small></span>
+      </a>
+      <div class="nav" id="nav"></div>
+      <button class="search-trigger" id="open-palette" type="button">
+        <span>Search or jump</span><kbd>⌘K</kbd>
+      </button>
+    </nav>
+    <main class="main" id="main" tabindex="-1"></main>
+    <aside class="drawer" id="drawer" aria-label="Assistant" hidden></aside>
+  </div>
+  <button class="assistant-fab" id="assistant-fab" type="button" aria-label="Open the assistant (⌘J)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+    <span>Assistant</span>
+  </button>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="overlay" id="overlay" hidden></div>
+  <script src="attach.js" defer></script>
+  <script type="module" src="boot.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+export const GROUPS=[["trips","سفر وفعاليات","Trips and events"],["ideas","أفكار","Ideas"],["jobs","شغلانات","Jobs"],["checks","موافقات وتسليم","Approvals and delivery"],["money","عملاء وفلوس","Clients and money"],["time","وقتي","My time"]],TEMPLATES=[{id:"trip",group:"trips",date:["تاريخ السفر","Travel date"],ar:["سفرية شغل",`
+- قبل السفر
+  - [ ] أتأكد من مواعيد الاجتماعات والعناوين @-10
+  - [ ] أحجز الطيارة @-10
+  - [ ] أحجز الفندق قريب من المكان @-10
+  - [ ] أحجز عربية أو أرتب التوصيل @-3
+  - [ ] أتأكد من الهوية أو الجواز والتأشيرة @-10
+- فلوس
+  - [ ] آخد فلوس السفرية من إسلام @-3
+  - [ ] أتأكد إن الكارت شغال وفيه رصيد
+  - [ ] أجمع كل الفواتير والإيصالات
+- آخد معايا للشغل
+  - [ ] البوكلتس اللي اتطبعت @-2
+  - [ ] عينات الخامات والمطبوعات
+  - [ ] العرض على اللابتوب وعلى فلاشة @-1
+  - [ ] ملفات الشغل متاحة من غير إنترنت @-1
+  - [ ] كروت شخصية
+- شنطتي
+  - [ ] اللابتوب والشاحن
+  - [ ] شاحن الموبايل والباور بانك
+  - [ ] وصلة العرض HDMI و USB-C
+  - [ ] هدوم الاجتماعات
+  - [ ] أدويتي
+- يوم السفر
+  - [ ] أعمل تشيك إن @-1
+  - [ ] أشوف حالة الرحلة وأتحرك بدري @0
+  - [ ] أبعت للعميل إني في الطريق
+- هناك
+  - الاجتماعات
+    - مين هيحضر
+    - عايز أطلع منه بإيه
+  - [ ] أصور المكان وأقيس المساحات
+  - [ ] أكتب ملخص كل اجتماع في نفس اليوم
+- الشغل وأنا مش موجود
+  - [ ] أسلم المتابعة للزملاء @-1
+  - [ ] أبلغ العملاء بمواعيد سفري @-2
+- بعد ما أرجع
+  - [ ] أبعت الملخص والخطوات الجاية للعميل @2
+  - [ ] أسلم الفواتير وأقفل الحساب مع إسلام @3
+  - [ ] أحول الطلبات الجديدة لشغلانات في ديوان @2`],en:["Business trip",`
+- Before I travel
+  - [ ] Confirm meeting times and addresses @-10
+  - [ ] Book the flight @-10
+  - [ ] Book a hotel near the venue @-10
+  - [ ] Rent a car or arrange transport @-3
+  - [ ] Check ID or passport, and the visa @-10
+- Money
+  - [ ] Get the trip money from Islam @-3
+  - [ ] Check that my card works
+  - [ ] Keep every receipt
+- Work things to take
+  - [ ] The printed booklets @-2
+  - [ ] Material and print samples
+  - [ ] Presentation on the laptop and a USB stick @-1
+  - [ ] Job files available offline @-1
+  - [ ] Business cards
+- My bag
+  - [ ] Laptop and charger
+  - [ ] Phone charger and power bank
+  - [ ] HDMI and USB-C adapter
+  - [ ] Clothes for the meetings
+  - [ ] My medicines
+- Travel day
+  - [ ] Check in online @-1
+  - [ ] Check the flight and leave early @0
+  - [ ] Tell the client I am on my way
+- There
+  - Meetings
+    - Who is coming
+    - What I want out of it
+  - [ ] Photograph and measure the place
+  - [ ] Write each meeting up the same day
+- Work while I am away
+  - [ ] Hand over to the team @-1
+  - [ ] Tell clients when I am travelling @-2
+- When I am back
+  - [ ] Send the client the summary and next steps @2
+  - [ ] Hand in receipts and settle with Islam @3
+  - [ ] Turn new requests into jobs in Diwan @2`]},{id:"booth",group:"trips",date:["أول يوم في المؤتمر","First day of the conference"],ar:["بوث في مؤتمر",`
+- المساحة والقواعد
+  - [ ] آخد مقاسات المساحة ومخطط القاعة @-45
+  - [ ] آخد شروط المنظم: الارتفاع والكهرباء والمواعيد @-45
+  - [ ] مواعيد التركيب والفك
+- الفكرة
+  - الرسالة الأساسية
+  - النشاط اللي يوقف الدكتور
+  - حركة الزوار
+- التصميم
+  - [ ] تصميم 3D @-35
+  - [ ] موافقة العميل على الشكل @-28
+  - [ ] ملفات الطباعة النهائية @-18
+- المحتوى والموافقات
+  - [ ] المراجعة الطبية @-28
+  - [ ] موافقة العميل وكود الموافقة @-20
+- التنفيذ
+  - [ ] عروض أسعار الموردين @-30
+  - [ ] طلب شاشات وإنترنت وكهرباء @-21
+  - [ ] تصاريح الدخول للفريق @-10
+- في المكان
+  - [ ] مطبوعات وهدايا @-5
+  - [ ] أستلم البوث وأراجعه قبل الافتتاح @-1
+  - [ ] عدة طوارئ: لزق ومقص ووصلات
+  - [ ] أصور البوث @0
+- بعد المؤتمر
+  - [ ] الفك ورجوع الحاجة @3
+  - [ ] تقرير وصور للعميل @7
+  - [ ] الفاتورة @7`],en:["Conference booth",`
+- Space and rules
+  - [ ] Get the space size and hall plan @-45
+  - [ ] Get the organizer's rules: height, power, deadlines @-45
+  - [ ] Build-up and dismantling times
+- Idea
+  - Main message
+  - The activity that stops a doctor
+  - How visitors move
+- Design
+  - [ ] 3D design @-35
+  - [ ] Client approves the look @-28
+  - [ ] Final print files @-18
+- Content and approvals
+  - [ ] Medical review by Medical @-28
+  - [ ] Client approval and approval code @-20
+- Production
+  - [ ] Supplier quotations @-30
+  - [ ] Order screens, internet and power @-21
+  - [ ] Entry passes for the team @-10
+- On site
+  - [ ] Printed material and giveaways @-5
+  - [ ] Check the booth before opening @-1
+  - [ ] Emergency kit: tape, scissors, cables
+  - [ ] Photograph the booth @0
+- After
+  - [ ] Dismantle and return everything @3
+  - [ ] Report and photos to the client @7
+  - [ ] Invoice @7`]},{id:"event",group:"trips",date:["يوم الفعالية","Event day"],ar:["فعالية أو محاضرة طبية",`
+- الأساسيات
+  - الهدف
+  - الحضور: التخصص والعدد
+  - الميزانية
+- المتحدثين
+  - [ ] تأكيد المتحدثين @-35
+  - [ ] العقود والإفصاح عن تضارب المصالح @-21
+  - [ ] استلام العروض ومراجعتها طبيا @-14
+  - [ ] سفر وإقامة المتحدثين @-21
+- المكان
+  - [ ] حجز القاعة @-40
+  - [ ] صوت وشاشات وتسجيل @-14
+  - [ ] ضيافة
+- المطبوعات
+  - [ ] الدعوة @-28
+  - [ ] الأجندة واللوحات @-14
+  - [ ] موافقة العميل عليها @-14
+- التسجيل
+  - [ ] إرسال الدعوات @-21
+  - [ ] تذكير الحضور @-2
+- اليوم نفسه
+  - [ ] بروفة صوت وعروض @0
+  - مين مسؤول عن إيه
+- بعدها
+  - [ ] استبيان وشكر @1
+  - [ ] تقرير للعميل @7
+  - [ ] الفاتورة @7`],en:["Medical event or lecture",`
+- Basics
+  - Goal
+  - Audience: specialty and number
+  - Budget
+- Speakers
+  - [ ] Confirm the speakers @-35
+  - [ ] Contracts and disclosures @-21
+  - [ ] Receive slides and review them medically @-14
+  - [ ] Speakers' travel and hotel @-21
+- Venue
+  - [ ] Book the hall @-40
+  - [ ] Sound, screens and recording @-14
+  - [ ] Catering
+- Materials
+  - [ ] Invitation @-28
+  - [ ] Agenda and signs @-14
+  - [ ] Client approves them @-14
+- Registration
+  - [ ] Send invitations @-21
+  - [ ] Remind attendees @-2
+- On the day
+  - [ ] Test sound and slides @0
+  - Who does what
+- After
+  - [ ] Survey and thank-you @1
+  - [ ] Report to the client @7
+  - [ ] Invoice @7`]},{id:"storm",group:"ideas",ar:["برين ستورمينج",`
+- المشكلة في جملة واحدة
+- الجمهور
+  - مين
+  - بيفكر في إيه دلوقتي
+  - عايزينه يعمل إيه
+- أفكار من غير حكم
+  - الفكرة المتوقعة
+  - عكسها تماما
+  - لو الميزانية مفتوحة
+  - لو مفيش ميزانية
+  - فكرة من مجال تاني
+- إلهام
+  - شغل عجبني
+  - المنافسين بيعملوا إيه
+- الحدود
+  - قواعد البراند
+  - اللي ينفع يتقال طبيا
+  - الوقت والميزانية
+- أحسن 3 أفكار
+  - ليه دي
+  - إيه اللي ممكن يوقفها
+- الخطوة الجاية
+  - [ ] مين يعمل إيه وإمتى`],en:["Brainstorm",`
+- The problem in one sentence
+- Audience
+  - Who
+  - What they think today
+  - What we want them to do
+- Ideas, no judging
+  - The expected one
+  - Its opposite
+  - With an open budget
+  - With no budget
+  - From another field
+- Inspiration
+  - Work I liked
+  - What competitors do
+- Limits
+  - Brand rules
+  - What can be said medically
+  - Time and budget
+- Best 3
+  - Why this one
+  - What could stop it
+- Next step
+  - [ ] Who does what, and when`]},{id:"concept",group:"ideas",ar:["كونسبت لحملة",`
+- الإنسايت
+- الرسالة الأساسية
+- الفكرة الكبيرة
+  - الاسم
+  - الهيدلاين
+  - الشكل البصري
+- نبرة الكلام
+- إزاي تعيش الفكرة
+  - مطبوعات
+  - ديجيتال
+  - بوث وفعاليات
+  - مواد المريض
+- ليه هتنجح
+- مخاطر
+  - حساسية ثقافية
+  - ادعاء طبي محتاج مرجع
+- [ ] عرض الفكرة على العميل`],en:["Campaign concept",`
+- Insight
+- Main message
+- Big idea
+  - Name
+  - Headline
+  - Visual
+- Tone of voice
+- How it lives
+  - Print
+  - Digital
+  - Booth and events
+  - Patient materials
+- Why it will work
+- Risks
+  - Cultural sensitivity
+  - A claim that needs a reference
+- [ ] Present it to the client`]},{id:"swot",group:"ideas",ar:["تحليل براند أو منافسين",`
+- البراند
+  - نقاط القوة
+  - نقاط الضعف
+  - فرص
+  - تهديدات
+- المنافسين
+  - المنافس 1
+    - رسالته
+    - مواده
+  - المنافس 2
+    - رسالته
+    - مواده
+- الدكتور
+  - بيختار على أساس إيه
+  - إيه اللي بيقلقه
+- المريض
+  - رحلته
+  - إيه اللي ناقصه
+- الفرصة لينا`],en:["Brand or competitor analysis",`
+- The brand
+  - Strengths
+  - Weaknesses
+  - Opportunities
+  - Threats
+- Competitors
+  - Competitor 1
+    - Message
+    - Materials
+  - Competitor 2
+    - Message
+    - Materials
+- The doctor
+  - How they choose
+  - What worries them
+- The patient
+  - Their journey
+  - What they are missing
+- The opening for us`]},{id:"job",group:"jobs",date:["ميعاد التسليم","Deadline"],ar:["خطة شغلانة من الأول للآخر",`
+- البريف
+  - العميل عايز إيه
+  - الجمهور والسوق
+  - [ ] أسئلة للعميل
+- المحتوى
+  - الرسائل الأساسية
+  - [ ] المراجع @-18
+- عرض السعر
+  - [ ] أبعت عرض السعر @-20
+  - [ ] آخد PO @-15
+- التصميم
+  - [ ] أول نسخة @-14
+  - [ ] تعديلات العميل @-10
+- الموافقات
+  - [ ] موافقة العميل على التصميم @-8
+  - [ ] أبعت للمراجعة الطبية @-8
+  - [ ] رفع على Veeva وكود الموافقة @-5
+- التسليم
+  - [ ] مراجعة أخيرة @-2
+  - [ ] ملفات الطباعة أو النشر @-1
+  - [ ] أحفظ النهائي في الدروب بوكس @0
+- القفل
+  - [ ] الفاتورة @2`],en:["Job plan, start to finish",`
+- Brief
+  - What the client wants
+  - Audience and market
+  - [ ] Questions for the client
+- Content
+  - Key messages
+  - [ ] References @-18
+- Quotation
+  - [ ] Send the quotation @-20
+  - [ ] Get the PO @-15
+- Design
+  - [ ] First draft @-14
+  - [ ] Client amendments @-10
+- Approvals
+  - [ ] Client approves the design @-8
+  - [ ] Send to Medical for medical review @-8
+  - [ ] Veeva upload and approval code @-5
+- Delivery
+  - [ ] Final check @-2
+  - [ ] Print or publishing files @-1
+  - [ ] Save the final in Dropbox @0
+- Closing
+  - [ ] Invoice @2`]},{id:"brief",group:"jobs",ar:["بريف من العميل",`
+- المطلوب
+  - نوع المادة
+  - المقاس أو القناة
+  - اللغة والسوق
+- الهدف
+- الجمهور
+  - دكاترة ولا مرضى ولا صيادلة
+  - التخصص
+- الرسالة الأساسية
+- لازم يكون موجود
+  - اللوجو ومعلومات السلامة
+  - المراجع
+  - الكود والتاريخ
+- ممنوع
+- ملفات من العميل
+  - [ ] الجايدلاينز
+  - [ ] الصور والمراجع
+- المواعيد
+  - أول نسخة
+  - التسليم
+- الميزانية
+- مين بيوافق
+- [ ] أبعت للعميل ملخص اللي فهمته`],en:["Client brief",`
+- What is needed
+  - Type of material
+  - Size or channel
+  - Language and market
+- Goal
+- Audience
+  - Doctors, patients or pharmacists
+  - Specialty
+- Main message
+- Must have
+  - Logo and safety information
+  - References
+  - Code and date
+- Must not
+- Files from the client
+  - [ ] Guidelines
+  - [ ] Images and references
+- Dates
+  - First draft
+  - Delivery
+- Budget
+- Who approves
+- [ ] Send the client a summary of what I understood`]},{id:"booklet",group:"jobs",ar:["بوكلت أو بروشور",`
+- الغلاف
+- الصفحات
+  - المقدمة
+  - المشكلة
+  - الحل
+  - الدليل والأرقام
+  - الجرعات وطريقة الاستخدام
+  - معلومات السلامة
+  - المراجع
+- التصميم
+  - [ ] المقاس وعدد الصفحات
+  - [ ] الصور وحقوقها
+  - [ ] نسخة عربي ونسخة إنجليزي
+- الطباعة
+  - الورق والوزن
+  - التشطيب والتجليد
+  - الكمية
+  - [ ] بروفة طباعة`],en:["Booklet or brochure",`
+- Cover
+- Pages
+  - Introduction
+  - The problem
+  - The solution
+  - Evidence and numbers
+  - Dosing and how to use
+  - Safety information
+  - References
+- Design
+  - [ ] Size and number of pages
+  - [ ] Images and their rights
+  - [ ] Arabic and English versions
+- Print
+  - Paper and weight
+  - Finish and binding
+  - Quantity
+  - [ ] Print proof`]},{id:"digital",group:"jobs",ar:["إيميلر أو CLM أو سوشيال",`
+- الهدف والدعوة للفعل
+- المحتوى
+  - العنوان وسطر المعاينة
+  - الرسائل بالترتيب
+  - معلومات السلامة والمراجع
+- الشاشات أو البوستات
+  - 1
+  - 2
+  - 3
+- التصميم
+  - [ ] موبايل وديسكتوب
+  - [ ] عربي وإنجليزي
+- الروابط
+  - [ ] كل رابط و QR شغال
+- الموافقات
+  - [ ] المراجعة الطبية
+  - [ ] العميل و Veeva
+- النشر
+  - [ ] تجربة على أكتر من جهاز
+  - [ ] ميعاد الإرسال
+- النتائج`],en:["Emailer, CLM or social",`
+- Goal and call to action
+- Content
+  - Subject and preview line
+  - Messages in order
+  - Safety information and references
+- Screens or posts
+  - 1
+  - 2
+  - 3
+- Design
+  - [ ] Mobile and desktop
+  - [ ] Arabic and English
+- Links
+  - [ ] Every link and QR code works
+- Approvals
+  - [ ] Medical
+  - [ ] Client and Veeva
+- Publishing
+  - [ ] Test on more than one device
+  - [ ] Sending time
+- Results`]},{id:"video",group:"jobs",date:["يوم التصوير","Shooting day"],ar:["فيديو أو تصوير",`
+- الفكرة والمدة
+- السكريبت
+  - [ ] كتابة السكريبت @-21
+  - [ ] موافقة طبية وموافقة العميل @-14
+- قبل التصوير
+  - [ ] ستوري بورد @-14
+  - [ ] المكان والتصريح @-10
+  - [ ] المتحدث أو الممثلين @-10
+  - [ ] موافقات مكتوبة على التصوير @-3
+- يوم التصوير
+  - [ ] جدول اليوم للفريق @-1
+  - [ ] قائمة اللقطات
+  - [ ] نسخة احتياطية من المادة @0
+- المونتاج
+  - [ ] أول نسخة @7
+  - [ ] ترجمة وموسيقى وتعليق صوتي
+  - [ ] النسخة النهائية @14
+- التسليم
+  - المقاسات المطلوبة`],en:["Video or photo shoot",`
+- Idea and length
+- Script
+  - [ ] Write the script @-21
+  - [ ] Medical and client approval @-14
+- Before the shoot
+  - [ ] Storyboard @-14
+  - [ ] Location and permit @-10
+  - [ ] Speaker or actors @-10
+  - [ ] Written consent to be filmed @-3
+- Shooting day
+  - [ ] Day plan to the team @-1
+  - [ ] Shot list
+  - [ ] Back up the footage @0
+- Editing
+  - [ ] First cut @7
+  - [ ] Subtitles, music and voice-over
+  - [ ] Final version @14
+- Delivery
+  - Sizes needed`]},{id:"final",group:"checks",ar:["مراجعة أخيرة قبل التسليم",`
+- النص
+  - [ ] إملاء عربي وإنجليزي
+  - [ ] الأرقام والجرعات زي المرجع
+  - [ ] كل ادعاء عليه مرجع
+  - [ ] المراجع بالترتيب الصح
+- البراند
+  - [ ] اللوجو والألوان والخطوط
+  - [ ] اسم المنتج والرموز ® و ™
+- الإلزامي
+  - [ ] معلومات السلامة
+  - [ ] كود الموافقة وتاريخه
+  - [ ] بيانات الإبلاغ عن الأعراض الجانبية
+- الملف
+  - [ ] المقاس والبليد
+  - [ ] CMYK ودقة الصور
+  - [ ] الخطوط Outlined
+  - [ ] QR والروابط اتجربت
+- [ ] حد تاني راجع
+- [ ] اسم الملف والنسخة صح`],en:["Final check before delivery",`
+- Text
+  - [ ] Spelling, Arabic and English
+  - [ ] Numbers and doses match the source
+  - [ ] Every claim has a reference
+  - [ ] References in the right order
+- Brand
+  - [ ] Logo, colors and fonts
+  - [ ] Product name with ® and ™
+- Mandatory
+  - [ ] Safety information
+  - [ ] Approval code and its date
+  - [ ] Side-effect reporting details
+- File
+  - [ ] Size and bleed
+  - [ ] CMYK and image resolution
+  - [ ] Fonts outlined
+  - [ ] QR codes and links tested
+- [ ] Someone else has checked it
+- [ ] File name and version are right`]},{id:"approval",group:"checks",ar:["مشوار الموافقات",`
+- العميل
+  - [ ] أبعت التصميم
+  - [ ] موافقة مكتوبة على التصميم
+- المراجعة الطبية - ميديكال
+  - [ ] أبعت لها النهائي والمراجع
+  - تعديلات طبية
+  - تعديلات تصميم ترجع لي
+- Veeva
+  - [ ] رفع الملف
+  - ملاحظات المراجعين
+  - [ ] كود الموافقة
+- بعد الموافقة
+  - [ ] أحط الكود والتاريخ على التصميم
+  - [ ] أحفظ النسخة المعتمدة
+  - تاريخ انتهاء الموافقة`],en:["Approvals",`
+- Client
+  - [ ] Send the design
+  - [ ] Written approval of the design
+- Medical, medical
+  - [ ] Send her the final and the references
+  - Medical amendments
+  - Design amendments, back to me
+- Veeva
+  - [ ] Upload the file
+  - Reviewers' comments
+  - [ ] Approval code
+- Once approved
+  - [ ] Put the code and date on the design
+  - [ ] Save the approved version
+  - When the approval expires`]},{id:"print",group:"checks",date:["ميعاد الاستلام","Date needed"],ar:["طباعة وتوريد",`
+- المواصفات
+  - المقاس والكمية
+  - الورق والتشطيب
+- المطابع
+  - [ ] 3 عروض أسعار @-14
+  - [ ] أختار وأبعت PO @-11
+- البروفة
+  - [ ] أستلم البروفة @-8
+  - [ ] موافقة على الألوان @-7
+- الاستلام
+  - [ ] أتابع المطبعة @-3
+  - [ ] أعد وأراجع الجودة @-1
+  - [ ] توصيل للعميل وإيصال استلام @0
+- [ ] نسخ لأرشيف المكتب`],en:["Printing and supply",`
+- Specifications
+  - Size and quantity
+  - Paper and finish
+- Printers
+  - [ ] 3 quotations @-14
+  - [ ] Choose one and send the PO @-11
+- Proof
+  - [ ] Receive the proof @-8
+  - [ ] Approve the colors @-7
+- Receiving
+  - [ ] Follow up with the printer @-3
+  - [ ] Count and check quality @-1
+  - [ ] Deliver to the client, signed receipt @0
+- [ ] Copies for our archive`]},{id:"meeting",group:"money",date:["ميعاد الاجتماع","Meeting date"],ar:["اجتماع مع عميل",`
+- قبله
+  - [ ] أجندة للعميل @-2
+  - [ ] أجهز العرض والعينات @-1
+  - عايز أطلع منه بإيه
+- الحضور
+- اتكلمنا في
+- اتقرر
+- أسئلة مفتوحة
+- المطلوب
+  - [ ] مننا
+  - [ ] من العميل
+- بعده
+  - [ ] أبعت الملخص @1
+  - [ ] أحدد الاجتماع الجاي`],en:["Client meeting",`
+- Before
+  - [ ] Send the agenda @-2
+  - [ ] Prepare the presentation and samples @-1
+  - What I want out of it
+- Who was there
+- Discussed
+- Decided
+- Open questions
+- To do
+  - [ ] Us
+  - [ ] Client
+- After
+  - [ ] Send the summary @1
+  - [ ] Set the next meeting`]},{id:"pitch",group:"money",date:["ميعاد العرض","Pitch date"],ar:["بيتش لعميل جديد",`
+- العميل
+  - محتاج إيه فعلا
+  - مين بياخد القرار
+  - مين بينافسنا
+- قصتنا
+  - ليه إحنا
+  - شغل شبهه عملناه
+- الفكرة
+- الخطة والمواعيد
+- الميزانية
+  - [ ] التكلفة والهامش @-5
+- العرض
+  - [ ] أول نسخة @-7
+  - [ ] بروفة مع الفريق @-2
+  - أسئلة صعبة وردودها
+- [ ] متابعة بعد العرض @2`],en:["Pitch to a new client",`
+- The client
+  - What they really need
+  - Who decides
+  - Who we are up against
+- Our story
+  - Why us
+  - Similar work we did
+- The idea
+- Plan and dates
+- Budget
+  - [ ] Cost and margin @-5
+- Presentation
+  - [ ] First version @-7
+  - [ ] Rehearse with the team @-2
+  - Hard questions and answers
+- [ ] Follow up after the pitch @2`]},{id:"quote",group:"money",ar:["عرض سعر وفاتورة",`
+- البنود
+  - فكرة وتصميم
+  - كتابة وترجمة
+  - مراجعة طبية
+  - إنتاج وطباعة
+  - توصيل وتركيب
+- التكلفة
+  - [ ] أسعار الموردين
+  - الهامش
+  - الضريبة
+- الشروط
+  - عدد التعديلات
+  - مدة العرض
+  - الدفع
+- [ ] إرسال العرض
+- [ ] استلام PO
+- [ ] إصدار الفاتورة
+- [ ] متابعة التحصيل`],en:["Quotation and invoice",`
+- Items
+  - Concept and design
+  - Writing and translation
+  - Medical review
+  - Production and print
+  - Delivery and installation
+- Cost
+  - [ ] Supplier prices
+  - Margin
+  - VAT
+- Terms
+  - Rounds of amendments
+  - How long the offer is valid
+  - Payment
+- [ ] Send the quotation
+- [ ] Receive the PO
+- [ ] Issue the invoice
+- [ ] Follow up the payment`]},{id:"account",group:"money",ar:["خطة سنوية لعميل",`
+- أهداف العميل السنة دي
+- الربع الأول
+- الربع الثاني
+- الربع الثالث
+- الربع الرابع
+- مؤتمرات وأيام صحية مهمة
+- الناس
+  - مين بيقرر
+  - مين بيستخدم شغلنا
+- فرص جديدة
+- مخاطر
+- الميزانية المتوقعة`],en:["Yearly client plan",`
+- The client's goals this year
+- Quarter 1
+- Quarter 2
+- Quarter 3
+- Quarter 4
+- Conferences and health days
+- People
+  - Who decides
+  - Who uses our work
+- New openings
+- Risks
+- Expected budget`]},{id:"week",group:"time",ar:["أسبوعي",`
+- أهم 3 حاجات
+  - [ ] 1
+  - [ ] 2
+  - [ ] 3
+- الأحد
+- الاثنين
+- الثلاثاء
+- الأربعاء
+- الخميس
+- مستني رد من
+- بعدين`],en:["My week",`
+- Top 3
+  - [ ] 1
+  - [ ] 2
+  - [ ] 3
+- Sunday
+- Monday
+- Tuesday
+- Wednesday
+- Thursday
+- Waiting for
+- Later`]},{id:"handover",group:"time",date:["أول يوم إجازة","First day off"],ar:["تسليم الشغل قبل إجازة",`
+- الشغلانات المفتوحة
+  - الشغلانة
+    - وصلت لفين
+    - مين هيكملها
+    - الميعاد
+- [ ] أبلغ العملاء @-5
+- [ ] اجتماع تسليم مع الفريق @-2
+- [ ] أتأكد إن الملفات على الدروب بوكس @-1
+- [ ] رد تلقائي على الإيميل @-1
+- لو حصلت حاجة مستعجلة
+  - مين يتصل بمين`],en:["Handover before a holiday",`
+- Open jobs
+  - Job
+    - Where it stands
+    - Who takes it
+    - Deadline
+- [ ] Tell the clients @-5
+- [ ] Handover meeting with the team @-2
+- [ ] Check that files are in Dropbox @-1
+- [ ] Automatic email reply @-1
+- If something is urgent
+  - Who calls whom`]},{id:"review",group:"time",ar:["مراجعة بعد ما الشغلانة تخلص",`
+- إيه اللي مشي كويس
+- إيه اللي ضيع وقت
+- العميل قال إيه
+- الوقت والتكلفة
+  - المتوقع
+  - الفعلي
+- هنعمل إيه المرة الجاية
+  - [ ] قاعدة جديدة في Rulebook`],en:["Review after a job",`
+- What went well
+- What wasted time
+- What the client said
+- Time and cost
+  - Expected
+  - Actual
+- What we do next time
+  - [ ] A new rule in the Rulebook`]}];export function templateTree(r,n,i={set:0,past:0}){return r.map(e=>{const t=e.text.match(/^(.*?)\s*@(-?\d+)$/),o={...e,text:t?t[1]:e.text};if(t&&n){const a=new Date(`${n}T09:00:00`);a.setDate(a.getDate()+Number(t[2])),a.getTime()>Date.now()?(o.remind=a.toISOString(),i.set++):i.past++}return o.children=templateTree(e.children||[],n,i),o})}
