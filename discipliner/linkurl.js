@@ -1,0 +1,1 @@
+export function cleanUrl(e){let t=String(e||"").trim();if(!t)return"";/^[a-z][a-z0-9+.-]*:/i.test(t)||(t=`http://${t}`);try{const r=new URL(t);return/^https?:$/.test(r.protocol)&&r.hostname?r.href:""}catch{return""}}export const embeddable=e=>/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(e);
