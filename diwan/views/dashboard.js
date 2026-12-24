@@ -15,11 +15,10 @@ import{filingSlot as yt,wireFiling as wt}from"../filing.js";import{updatesLog as
     <td class="c-client">${t.client_contact?i`<span dir="auto">${t.client_contact}</span>`:i`<span class="muted">—</span>`}</td>
     <td class="c-status"><div class="st-stack">${ot(t)}${st(t)}${ut(t)?"":Vt(t)}</div></td>
     <td class="c-due">${Lt(t)}</td>
-    <td class="c-money">${t.price!=null?i`<span class="price">${Dt(t.price,t.currency)}</span>${e!=null?i`<small class="margin m-${Z(e)}">${e}% margin</small>`:""}`:""}
+    <td class="c-money ${t.price==null&&!o.length?"is-empty":""}">${t.price!=null?i`<span class="price">${Dt(t.price,t.currency)}</span>${e!=null?i`<small class="margin m-${Z(e)}">${e}% margin</small>`:""}`:""}
       ${o.length?i`<div class="links">${o}</div>`:""}${t.price==null&&!o.length?i`<span class="muted">—</span>`:""}</td>
   </tr>${a?i`<tr class="dash-detail" data-detail-row="${t.id}"><td colspan="${Bt}"><div class="detail" data-detail="${t.id}"><p class="muted small">Loading…</p></div></td></tr>`:""}`}function bt(t,e){if(!t.length)return i`<p class="empty small">${e}</p>`;const a=it("dash");return i`<div class="table-wrap"><table class="table dash ${Q()?"compact":""}">
-    <colgroup><col class="w-job"><col class="w-act"><col class="w-acct"><col class="w-client"><col class="w-st"><col class="w-due"><col class="w-money"></colgroup>
-    <thead><tr>${A("Job","title",a)}<th class="c-act">Updates</th>${A("Account","account",a,"c-acct")}${A("Client","client",a,"c-client")}${A("Status · Who","status",a)}${A("Due","due",a)}${A("Price · Links","price",a,"c-money num")}</tr></thead>
+    <thead><tr>${A("Job","title",a,"c-job")}<th class="c-act">Updates</th>${A("Account","account",a,"c-acct")}${A("Client","client",a,"c-client")}${A("Status · Who","status",a,"c-status")}${A("Due","due",a,"c-due")}${A("Price · Links","price",a,"c-money num")}</tr></thead>
     <tbody>${t.map(ft)}</tbody>
   </table></div>`}function gt(t){const e=T().boxes?.[t.key]!==!1;return i`<details class="who-box box-c${t.color}" data-box="${t.key}" ${e?D("open"):""}>
     <summary><span class="caret" aria-hidden="true">›</span><span class="box-dot" aria-hidden="true"></span><h3 dir="auto">${t.title}</h3>${t.sub?i`<span class="muted small">${t.sub}</span>`:""}<span class="n" data-count>${t.jobs.length}</span></summary>
