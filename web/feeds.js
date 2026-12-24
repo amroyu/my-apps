@@ -1,0 +1,1 @@
+export const diaryOf=(e={})=>Object.entries(e).filter(([,t])=>t.note?.trim()).map(([t,o])=>({id:`day-${t}`,source:"daily log",type:"note",title:`Trading day ${t}`,notes:o.note.trim(),open:"/#journal",created_at:`${t}T12:00:00.000Z`,updated_at:`${t}T12:00:00.000Z`}));

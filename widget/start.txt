@@ -1,0 +1,10 @@
+// Bawaba widgets. Paste all of this into a new script in Scriptable, call it Bawaba, and run it once to log in.
+const PLACE = __PLACE__, SITE = '__SITE__', LANG = '__LANG__';
+const fm = FileManager.local(), file = fm.joinPath(fm.libraryDirectory(), 'bawaba-widget.js');
+const old = !fm.fileExists(file) || Date.now() - fm.modificationDate(file).getTime() > 6 * 3600e3 || config.runsInApp;
+if (old) try {
+  const r = new Request(SITE.replace(/#.*/, '') + 'widget/bawaba.js'); r.timeoutInterval = 12;
+  const code = await r.loadString();
+  if (r.response.statusCode === 200 && code.startsWith('/* bawaba-widget */') && code.trimEnd().endsWith('/* end */')) fm.writeString(file, code);
+} catch (e) { /* no internet: the copy on the phone is used */ }
+await importModule(file).run({ place: PLACE, site: SITE, lang: LANG });
