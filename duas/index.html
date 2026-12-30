@@ -111,6 +111,9 @@ header .row{gap:5px}
 .hc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .hc p{font-family:AmiriQ,serif;font-size:20px;line-height:2}
 .hc small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+.st{display:flex;gap:10px}.st .hc{flex:1;text-align:center}.st b{display:block;font-size:34px}
+.sr{display:flex;align-items:center;gap:12px}.sl{flex:1;min-width:0}.sr>b{font-size:26px;color:var(--head)}
+#mFoot button{white-space:nowrap}
 #ready{position:fixed;left:14px;right:14px;bottom:100px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:15px;pointer-events:none;z-index:3}
 </style>
 </head>
@@ -137,10 +140,14 @@ header .row{gap:5px}
     <svg id="mBeads" viewBox="0 0 300 380" aria-hidden="true"></svg>
     <span id="mHint"></span>
   </label>
-  <div id="mFoot"><button class="tool" id="mUndo">− ١</button><button class="tool" id="mReset">↺ من الأول</button></div>
+  <div id="mFoot"><button class="tool" id="mUndo">− ١</button><button class="tool" id="sOpen">📊 إحصائياتي</button><button class="tool" id="mReset">↺ من الأول</button></div>
   <div id="hPanel" class="sheet" hidden><div style="max-width:540px;margin:0 auto">
     <div class="row"><b style="font-size:20px">الأحاديث</b><button class="tool" id="hClose">رجوع</button></div>
     <div id="hBody"></div>
+  </div></div>
+  <div id="sPanel" class="sheet" hidden><div style="max-width:540px;margin:0 auto">
+    <div class="row"><b style="font-size:20px">إحصائياتي</b><button class="tool" id="sClose">رجوع</button></div>
+    <div id="sBody"></div>
   </div></div>
   <div id="wPanel" class="sheet" hidden><div style="max-width:540px;margin:0 auto">
     <div class="row"><b style="font-size:20px">الوِرْد</b><button class="tool" id="wClose">إغلاق</button></div>
@@ -237,6 +244,31 @@ const target=()=>inW()?item().n:M.target;
 const count=()=>inW()?M.run.c:M.counts[M.text]||0;
 const setCount=v=>{if(inW())M.run.c=v;else M.counts[M.text]=v;saveM()};
 let gap=0;
+/* lifetime tally: never touched by "من الأول" */
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S=store.get('adeya.stats',null);
+const bump=(x,v)=>{const day=S.days[dayKey()]=S.days[dayKey()]||{};
+  S.all[x]=Math.max(0,(S.all[x]||0)+v);day[x]=Math.max(0,(day[x]||0)+v);store.set('adeya.stats',S)};
+if(!S){S={since:dayKey(),all:{},days:{}};
+  /* counts already on this phone from before the tally existed */
+  Object.entries(M.counts).forEach(([x,n])=>{if(n>0)bump(x,n)});
+  if(M.run)M.ward.forEach((w,i)=>{const n=i<M.run.i?w.n:i===M.run.i?M.run.c:0;if(n>0)bump(w.x,n)});
+  store.set('adeya.stats',S)}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+function drawStats(){
+  const B=$('sBody');B.textContent='';const today=S.days[dayKey()]||{};
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  const top=el('div',null,null,'st');
+  [['النهارده',sum(today)],['من البداية',sum(S.all)]].forEach(([k,v])=>{const c=el('div',null,null,'hc');c.append(el('b',null,AR(v)),el('small',null,k));top.append(c)});
+  const since=S.since.split('-').map(Number);
+  B.append(top,el('p',null,'بيتحسب من '+AR(since[2])+'/'+AR(since[1])+'/'+AR(since[0])+' على الموبايل ده.','hint'));
+  const rows=Object.entries(S.all).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(!rows.length)B.append(el('p',null,'لسه مفيش أذكار متعدودة.','hint'));
+  rows.forEach(([x,n])=>{const c=el('div',null,null,'hc sr'),l=el('div',null,null,'sl');
+    l.append(el('div',null,x,'wx'),el('small',null,'النهارده '+AR(today[x]||0)));c.append(l,el('b',null,AR(n)));B.append(c)});
+}
+$('sOpen').onclick=()=>{drawStats();$('sPanel').hidden=false;$('sPanel').scrollTop=0};
+$('sClose').onclick=()=>$('sPanel').hidden=true;
 const NS='http://www.w3.org/2000/svg',svg=$('mBeads'),beads=[];
 const sv=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
 sv('circle',{cx:150,cy:145,r:128,class:'cord'});
@@ -262,7 +294,7 @@ function tone(freq,when,dur,vol,type){const a=audio();if(!a)return;try{const o=a
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 $('haptic').addEventListener('change',()=>{
   if(gap||count()>=target())return;
-  setCount(count()+1);drawM();
+  bump(text(),1);setCount(count()+1);drawM();
   if(count()<target()){buzz(35);tone(1800,0,.035,.25,'square');return}
   if(inW()&&M.run.i<M.ward.length-1){
     /* between two adhkar: ticks stop for a moment, then the next one starts */
@@ -277,11 +309,11 @@ const endGap=()=>{if(gap){clearTimeout(gap);gap=0}};
 let lock;
 async function awake(){try{if(!$('masbaha').hidden&&navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',awake);
-function showM(on){$('hPanel').hidden=true;$('masbaha').hidden=!on;M.open=on;saveM();if(on){drawM();awake()}else{if(lock){lock.release().catch(()=>{});lock=null}render()}}
+function showM(on){$('hPanel').hidden=$('sPanel').hidden=true;$('masbaha').hidden=!on;M.open=on;saveM();if(on){drawM();awake()}else{if(lock){lock.release().catch(()=>{});lock=null}render()}}
 $('mOpen').onclick=()=>showM(true);$('mBack').onclick=()=>showM(false);
 $('mUndo').onclick=()=>{
-  if(gap){endGap();const i=M.run.i-1;M.run={i,c:M.ward[i].n-1};saveM();drawM();return}
-  setCount(Math.max(0,count()-1));drawM()};
+  if(gap){endGap();const i=M.run.i-1;bump(M.ward[i].x,-1);M.run={i,c:M.ward[i].n-1};saveM();drawM();return}
+  if(count()>0){bump(text(),-1);setCount(count()-1)}drawM()};
 let armedM=0;
 $('mReset').onclick=e=>{const b=e.currentTarget,dirty=inW()?(M.run.i>0||count()>0)&&!(M.run.i===M.ward.length-1&&count()>=target()):count()<target()&&count()>0;
   if(dirty&&Date.now()-armedM>4000){armedM=Date.now();b.textContent='دوس تاني للتأكيد';return}
