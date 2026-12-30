@@ -1,5 +1,5 @@
 // Keeps the page on the phone so it opens without internet. Change NAME whenever a file changes.
-const NAME = 'adeya-4', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const NAME = 'adeya-5', FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n.startsWith('adeya-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
