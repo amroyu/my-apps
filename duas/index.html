@@ -116,6 +116,7 @@ header .row{gap:5px}
 #mFoot button{white-space:nowrap}
 .laps{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 10px;font-size:15px}
 #mFoot{gap:5px;padding-left:8px;padding-right:8px}#mFoot button{font-size:13px;padding:10px 7px}#mFoot .laps{font-size:14px}
+#mFoot .tool{flex:1 1 auto;min-width:0;padding:10px 4px}#mFoot .laps{flex:none}
 #lBox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8;display:flex;align-items:flex-end;justify-content:center;touch-action:manipulation}
 #lBox[hidden]{display:none}
 #lCard{background:var(--bg);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom));text-align:center}
@@ -124,6 +125,9 @@ header .row{gap:5px}
 #lNum{font-size:52px;font-weight:700;margin-top:8px}#lInfo{font-size:17px;color:var(--muted)}
 #lAdd{display:block;width:100%;margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:18px;padding:22px;font-size:24px;font-weight:700}
 #lAdd:disabled{opacity:.4}
+.laps{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#lSay{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));margin:0 auto;max-width:420px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent-ink);border-radius:14px;padding:12px;text-align:center;font-size:19px;font-weight:700;z-index:7;pointer-events:none}
+#lSay[hidden]{display:none}
 #ready{position:fixed;left:14px;right:14px;bottom:100px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:15px;pointer-events:none;z-index:3}
 </style>
 </head>
@@ -135,17 +139,19 @@ header .row{gap:5px}
   <div id="bar"><i></i></div>
 </header>
 <main id="page"><div id="content"></div></main>
-<footer><button id="prev">السابق</button><button id="next">✓ قلته</button><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button></footer>
+<footer><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button><button id="prev">السابق</button><button id="next">✓ قلته</button></footer>
 </div>
 <div id="menu" hidden><div class="in">
   <div class="row"><b style="font-size:20px">الأقسام</b><button class="tool" id="close">إغلاق</button></div>
   <ul id="list"></ul>
   <ul><li><button id="restart">↺ ابدأ من الأول</button></li></ul>
 </div></div>
+<div id="lSay" hidden></div>
 <div id="lBox" hidden><div id="lCard">
   <div class="row"><b style="font-size:20px">عداد الأشواط</b><button class="tool" id="lClose">إغلاق</button></div>
   <div class="lm"><button data-m="t">الطواف</button><button data-m="s">السعي</button></div>
   <div id="lNum"></div><p id="lInfo"></p>
+  <p class="hint">دوسة على الزرار تعدّ شوط، ودوسة طويلة تفتح الصفحة دي.</p>
   <button id="lAdd">＋ خلصت شوط</button>
   <div class="lm"><button id="lUndo">− ١</button><button id="lReset">تصفير</button></div>
 </div></div>
@@ -157,7 +163,7 @@ header .row{gap:5px}
     <svg id="mBeads" viewBox="0 0 300 380" aria-hidden="true"></svg>
     <span id="mHint"></span>
   </label>
-  <div id="mFoot"><button class="tool" id="mUndo">− ١</button><button class="tool" id="sOpen">📊 إحصائياتي</button><button class="tool" id="mReset">↺ من الأول</button><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button></div>
+  <div id="mFoot"><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button><button class="tool" id="mUndo">− ١</button><button class="tool" id="sOpen" aria-label="إحصائياتي">📊</button><button class="tool" id="mReset">↺ من الأول</button></div>
   <div id="hPanel" class="sheet" hidden><div style="max-width:540px;margin:0 auto">
     <div class="row"><b style="font-size:20px">الأحاديث</b><button class="tool" id="hClose">رجوع</button></div>
     <div id="hBody"></div>
@@ -395,7 +401,7 @@ const P=Object.assign({mode:'t',t:0,s:0},store.get('adeya.laps',{}));
 let lArmed=0;
 function drawLaps(){
   const n=P[P.mode],done=n>=7;
-  document.querySelectorAll('.laps b').forEach(b=>b.textContent=AR(n)+'/'+AR(7));
+  document.querySelectorAll('.laps b').forEach(b=>b.textContent=(P.mode==='t'?'طواف ':'سعي ')+AR(n)+'/'+AR(7));
   document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('cur',b.dataset.m===P.mode));
   $('lNum').textContent=AR(n)+' من '+AR(7);
   $('lInfo').textContent=done?(P.mode==='t'?'✓ تم الطواف، ٧ أشواط':'✓ تم السعي، ٧ أشواط، وانتهيت عند المروة'):
@@ -403,10 +409,26 @@ function drawLaps(){
   $('lAdd').disabled=done;$('lReset').textContent='تصفير';lArmed=0;
 }
 const setLaps=()=>{store.set('adeya.laps',P);drawLaps()};
-document.querySelectorAll('.laps').forEach(b=>b.onclick=()=>{drawLaps();$('lBox').hidden=false});
+/* tap = count one lap, long press = open the controls */
+let lHold=0,lHeld=false,lShown=0,lToast=0;
+const openLaps=()=>{drawLaps();$('lBox').hidden=false;lShown=Date.now()};
+const say=m=>{$('lSay').textContent=m;$('lSay').hidden=false;clearTimeout(lToast);lToast=setTimeout(()=>$('lSay').hidden=true,2500)};
+function addLap(){
+  if(Date.now()-lLast<1000||P[P.mode]>=7)return false;lLast=Date.now();P[P.mode]++;setLaps();
+  audio();buzz(P[P.mode]===7?[700,200,700]:120);tone(880,0,.2,.4,'sine');return true}
+const release=()=>{clearTimeout(lHold);if(lHeld)lShown=Date.now()};
+document.querySelectorAll('.laps').forEach(b=>{
+  b.onpointerdown=()=>{lHeld=false;clearTimeout(lHold);lHold=setTimeout(()=>{lHeld=true;openLaps()},600)};
+  b.onpointerup=b.onpointerleave=b.onpointercancel=release;
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=()=>{release();if(lHeld){lHeld=false;return}
+    if(P[P.mode]>=7){openLaps();return}
+    if(addLap())say(P[P.mode]===7?$('lInfo').textContent:'✓ '+(P.mode==='t'?'الطواف: ':'السعي: ')+AR(P[P.mode])+' من '+AR(7))}});
+/* the finger lifting after a long press must not press anything inside the panel */
+$('lBox').addEventListener('click',e=>{if(Date.now()-lShown<400){e.stopPropagation();e.preventDefault()}},true);
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;setLaps()});
 let lLast=0;
-$('lAdd').onclick=()=>{if(Date.now()-lLast<1000||P[P.mode]>=7)return;lLast=Date.now();P[P.mode]++;setLaps();audio();buzz(P[P.mode]===7?[700,200,700]:120);tone(880,0,.2,.4,'sine')};
+$('lAdd').onclick=addLap;
 $('lUndo').onclick=()=>{P[P.mode]=Math.max(0,P[P.mode]-1);lLast=0;setLaps()};
 $('lReset').onclick=()=>{if(!P[P.mode])return;if(Date.now()-lArmed>4000){$('lReset').textContent='دوس تاني للتأكيد';lArmed=Date.now();return}P[P.mode]=0;setLaps()};
 $('lClose').onclick=()=>$('lBox').hidden=true;
