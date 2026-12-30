@@ -83,6 +83,10 @@ footer{display:flex;gap:10px;padding:10px 14px max(14px,env(safe-area-inset-bott
 header .tool{white-space:nowrap;padding:7px 9px;flex:none}
 #count{white-space:nowrap;font-size:13px}
 header .row{gap:5px}
+#mSrc{font-size:12px;color:var(--muted)}
+#masbaha.done #mSrc{color:var(--accent-ink)}
+#mList h4{margin:18px 0 0;color:var(--head);font-size:16px}
+.opt small{display:block;font-family:-apple-system,system-ui,sans-serif;font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px}
 #ready{position:fixed;left:14px;right:14px;bottom:100px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:15px;pointer-events:none;z-index:3}
 </style>
 </head>
@@ -106,6 +110,7 @@ header .row{gap:5px}
   <input type="checkbox" switch id="haptic" tabindex="-1" aria-hidden="true">
   <label id="mTap" for="haptic">
     <span id="mText"></span>
+    <span id="mSrc"></span>
     <svg id="mBeads" viewBox="0 0 300 380" aria-hidden="true"></svg>
     <span id="mHint"></span>
   </label>
@@ -179,8 +184,12 @@ addEventListener('resize',fit);
 if(document.fonts)document.fonts.ready.then(fit);
 render();
 /* ---- masbaha ---- */
-const ADHKAR=['سُبْحَانَ اللهِ','الْحَمْدُ لِلَّهِ','لا إِلَهَ إِلَّا اللهُ','اللهُ أَكْبَرُ','أَسْتَغْفِرُ اللهَ','سُبْحَانَ اللهِ وَبِحَمْدِهِ','سُبْحَانَ اللهِ الْعَظِيمِ','لا حَوْلَ وَلا قُوَّةَ إِلَّا بِاللهِ','اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ','لا إِلَهَ إِلَّا اللهُ وَحْدَهُ لا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ'];
-const M=Object.assign({text:ADHKAR[0],target:100,counts:{},open:false},store.get('adeya.masbaha',{}));
+const ADHKAR=[{"g":"تسبيح وتهليل","x":"سُبْحَانَ اللَّهِ","n":33,"src":"صحيح مسلم ٢١٣٧، والعدد في مسلم ٥٩٧","when":"٣٣ بعد كل صلاة وعند النوم"},{"g":"تسبيح وتهليل","x":"الْحَمْدُ لِلَّهِ","n":33,"src":"صحيح مسلم ٢١٣٧، والعدد في مسلم ٥٩٧","when":"٣٣ بعد كل صلاة وعند النوم"},{"g":"تسبيح وتهليل","x":"اللَّهُ أَكْبَرُ","n":33,"src":"صحيح مسلم ٢١٣٧، والعدد في مسلم ٥٩٧ والبخاري ٣٧٠٥","when":"٣٣ بعد الصلاة، و٣٤ عند النوم"},{"g":"تسبيح وتهليل","x":"لاَ إِلَهَ إِلاَّ اللَّهُ","n":null,"src":"صحيح مسلم ٢١٣٧","when":"من أحب الكلام إلى الله"},{"g":"تسبيح وتهليل","x":"سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلاَ إِلَهَ إِلاَّ اللَّهُ وَاللَّهُ أَكْبَرُ","n":null,"src":"صحيح مسلم ٢٦٩٥","when":""},{"g":"تسبيح وتهليل","x":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","n":100,"src":"صحيح البخاري ٦٤٠٥","when":"مائة مرة في اليوم"},{"g":"تسبيح وتهليل","x":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ","n":null,"src":"صحيح البخاري ٦٦٨٢","when":"كلمتان خفيفتان على اللسان ثقيلتان في الميزان"},{"g":"تسبيح وتهليل","x":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ","n":100,"src":"صحيح البخاري ٣٢٩٣ و٦٤٠٣","when":"مائة مرة في اليوم"},{"g":"تسبيح وتهليل","x":"لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ","n":null,"src":"صحيح البخاري ٦٣٨٤","when":"كنز من كنوز الجنة"},{"g":"تسبيح وتهليل","x":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ","n":3,"src":"صحيح مسلم ٢٧٢٦","when":"ثلاث مرات"},{"g":"تسبيح وتهليل","x":"اللَّهُ أَكْبَرُ كَبِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلاً","n":null,"src":"صحيح مسلم ٦٠١","when":""},{"g":"استغفار","x":"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","n":100,"src":"صحيح البخاري ٦٣٠٧، والعدد في مسلم ٢٧٠٢","when":"مائة مرة في اليوم"},{"g":"استغفار","x":"أَسْتَغْفِرُ اللَّهَ","n":3,"src":"صحيح مسلم ٥٩١","when":"ثلاثًا بعد الصلاة"},{"g":"استغفار","x":"اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَىَّ وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ","n":null,"src":"صحيح البخاري ٦٣٠٦","when":"سيد الاستغفار، في الصباح والمساء"},{"g":"استغفار","x":"سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي","n":null,"src":"صحيح البخاري ٧٩٤","when":"في الركوع والسجود"},{"g":"الصلاة على النبي ﷺ","x":"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ","n":null,"src":"صحيح البخاري ٣٣٧٠","when":"الصلاة الإبراهيمية"},{"g":"أذكار وأدعية مأثورة","x":"بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَىْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ","n":3,"src":"سنن أبي داود ٥٠٨٨، صححه الألباني","when":"ثلاثًا في الصباح والمساء"},{"g":"أذكار وأدعية مأثورة","x":"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ","n":null,"src":"صحيح مسلم ٢٧٠٨ و٢٧٠٩","when":"عند المساء وعند نزول مكان"},{"g":"أذكار وأدعية مأثورة","x":"رَضِيتُ بِاللَّهِ رَبًّا وَبِمُحَمَّدٍ رَسُولاً وَبِالإِسْلاَمِ دِينًا","n":null,"src":"صحيح مسلم ٣٨٦","when":"عند سماع الأذان"},{"g":"أذكار وأدعية مأثورة","x":"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","n":null,"src":"سنن أبي داود ١٥٢٢، صححه الألباني","when":"بعد كل صلاة"},{"g":"أذكار وأدعية مأثورة","x":"لاَ إِلَهَ إِلاَّ اللَّهُ الْعَظِيمُ الْحَلِيمُ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ السَّمَوَاتِ وَالأَرْضِ، رَبُّ الْعَرْشِ الْعَظِيمِ","n":null,"src":"صحيح البخاري ٦٣٤٥","when":"عند الكرب"},{"g":"أذكار وأدعية مأثورة","x":"لاَ إِلَهَ إِلاَّ أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ","n":null,"src":"جامع الترمذي ٣٥٠٥، صححه الألباني","when":"دعوة ذي النون"},{"g":"أذكار وأدعية مأثورة","x":"حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","n":null,"src":"صحيح البخاري ٤٥٦٣","when":""},{"g":"العمرة والسفر","x":"لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ","n":null,"src":"صحيح البخاري ١٥٤٩","when":"التلبية، من الإحرام حتى تبدأ الطواف"},{"g":"العمرة والسفر","x":"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","n":null,"src":"سنن أبي داود ١٨٩٢، حسنه الألباني","when":"بين الركن اليماني والحجر الأسود"},{"g":"العمرة والسفر","x":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ أَنْجَزَ وَعْدَهُ وَنَصَرَ عَبْدَهُ وَهَزَمَ الأَحْزَابَ وَحْدَهُ","n":3,"src":"صحيح مسلم ١٢١٨","when":"على الصفا والمروة بعد التكبير، ثلاث مرات وتدعو بينها"},{"g":"العمرة والسفر","x":"آيِبُونَ تَائِبُونَ عَابِدُونَ سَاجِدُونَ لِرَبِّنَا حَامِدُونَ","n":null,"src":"صحيح مسلم ١٣٤٤","when":"عند الرجوع من الحج أو العمرة"}];
+const M=Object.assign({text:ADHKAR[0].x,target:33,counts:{},open:false},store.get('adeya.masbaha',{}));
+const bare=x=>x.replace(/[\u064b-\u0652]/g,'').replace(/اللّه/g,'الله');
+const find=x=>ADHKAR.find(d=>d.x===x);
+/* keep a count begun under the older spelling of the same dhikr */
+if(!find(M.text)){const d=ADHKAR.find(d=>bare(d.x)===bare(M.text));if(d){M.counts[d.x]=M.counts[M.text]||0;M.text=d.x}}
 const saveM=()=>store.set('adeya.masbaha',M);
 const count=()=>M.counts[M.text]||0;
 const NS='http://www.w3.org/2000/svg',svg=$('mBeads'),beads=[];
@@ -192,7 +201,8 @@ for(let i=-3;i<=3;i++)sv('path',{d:'M150 316 Q'+(150+i*4)+' 345 '+(150+i*7)+' 37
 const num=sv('text',{x:150,y:160,'text-anchor':'middle',id:'mNum'}),of=sv('text',{x:150,y:195,'text-anchor':'middle',id:'mOf'});
 function drawM(){
   const n=count(),done=n>=M.target;
-  $('mText').textContent=M.text;num.textContent=AR(n);of.textContent='من '+AR(M.target);
+  $('mText').textContent=M.text;$('mText').style.fontSize=(M.text.length>200?17:M.text.length>90?19:23)+'px';
+  $('mSrc').textContent=find(M.text)?find(M.text).src:'';num.textContent=AR(n);of.textContent='من '+AR(M.target);
   const lit=done?33:n===0?0:((n-1)%33)+1;
   beads.forEach((b,i)=>b.setAttribute('class','b'+(i<lit-1||done?' on':i===lit-1?' now':'')));
   $('masbaha').classList.toggle('done',done);
@@ -219,13 +229,19 @@ let armedM=0;
 $('mReset').onclick=e=>{const b=e.currentTarget;if(count()<M.target&&count()>0&&Date.now()-armedM>4000){armedM=Date.now();b.textContent='دوس تاني للتأكيد';return}armedM=0;b.textContent='↺ من الأول';M.counts[M.text]=0;saveM();drawM()};
 function drawPick(){
   const T=$('mTargets');T.textContent='';
-  [...new Set([33,100,1000,M.target])].forEach(n=>{const b=el('button',null,AR(n),n===M.target?'cur':'');b.onclick=()=>{M.target=n;saveM();drawPick();drawM()};T.append(b)});
+  [...new Set([33,100,1000,M.target])].forEach(n=>{const b=el('button',null,AR(n),n===M.target?'cur':'');b.onclick=()=>{M.target=M.own=n;saveM();drawPick();drawM()};T.append(b)});
   const L=$('mList');L.textContent='';
-  [...new Set([...ADHKAR,M.text])].forEach(x=>{const b=el('button',null,x,'opt'+(x===M.text?' cur':''));b.onclick=()=>{M.text=x;saveM();$('mPick').hidden=true;drawM()};L.append(b)});
+  const own=find(M.text)?[]:[{g:'ذكر كتبته',x:M.text,n:null,src:'',when:''}];
+  let group='';
+  [...own,...ADHKAR].forEach(d=>{
+    if(d.g!==group){group=d.g;L.append(el('h4',null,group))}
+    const b=el('button',null,null,'opt'+(d.x===M.text?' cur':''));b.append(el('span',null,d.x));
+    const meta=[d.n?AR(d.n)+' مرة':'',d.when,d.src].filter(Boolean).join(' · ');if(meta)b.append(el('small',null,meta));
+    b.onclick=()=>{M.text=d.x;M.target=d.n||M.own||100;saveM();$('mPick').hidden=true;drawM()};L.append(b)});
 }
 $('mChoose').onclick=()=>{drawPick();$('mPick').hidden=false};
 $('mDone').onclick=()=>$('mPick').hidden=true;
-$('mOwnNOk').onclick=()=>{const n=Math.floor(+$('mOwnN').value);if(n>0){M.target=Math.min(n,10000);$('mOwnN').value='';saveM();drawPick();drawM()}};
+$('mOwnNOk').onclick=()=>{const n=Math.floor(+$('mOwnN').value);if(n>0){M.target=M.own=Math.min(n,10000);$('mOwnN').value='';saveM();drawPick();drawM()}};
 $('mOwnOk').onclick=()=>{const x=$('mOwn').value.trim();if(x){M.text=x;$('mOwn').value='';saveM();$('mPick').hidden=true;drawM()}};
 if(M.open)showM(true);
 if('serviceWorker' in navigator){
