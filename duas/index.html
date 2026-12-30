@@ -87,6 +87,21 @@ header .row{gap:5px}
 #masbaha.done #mSrc{color:var(--accent-ink)}
 #mList h4{margin:18px 0 0;color:var(--head);font-size:16px}
 .opt small{display:block;font-family:-apple-system,system-ui,sans-serif;font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px}
+#wPos{font-size:13px;font-weight:700;color:var(--muted)}
+#masbaha.done #wPos{color:var(--accent-ink)}
+#mChoose[hidden]{display:none}
+.sheet{position:fixed;inset:0;background:var(--bg);color:var(--ink);overflow-y:auto;padding:14px;z-index:4;-webkit-user-select:text;user-select:text}
+.sheet[hidden]{display:none}
+.hint{font-size:14px;color:var(--muted);margin-top:8px}
+#wList{list-style:none}
+#wList li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.wx{font-family:AmiriQ,serif;font-size:20px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wr{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--muted)}
+.wr input{font:inherit;font-size:16px;width:74px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--ink);margin-inline-end:auto}
+.wr button{color:var(--ink)}.wr button:disabled{opacity:.3}
+.opt2{display:block;width:100%;margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px;font-size:17px}
+.opt2.go{background:var(--accent);color:var(--accent-ink);font-weight:700;border-color:var(--accent)}
+.opt2[hidden]{display:none}
 #ready{position:fixed;left:14px;right:14px;bottom:100px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:15px;pointer-events:none;z-index:3}
 </style>
 </head>
@@ -106,19 +121,30 @@ header .row{gap:5px}
   <ul><li><button id="restart">↺ ابدأ من الأول</button></li></ul>
 </div></div>
 <div id="masbaha" hidden>
-  <header><div class="row"><button class="tool" id="mBack">→ الأدعية</button><button class="tool" id="mChoose">الذكر والعدد</button></div></header>
+  <header><div class="row"><button class="tool" id="mBack">→ الأدعية</button><button class="tool" id="wOpen">الوِرْد</button><button class="tool" id="mChoose">الذكر والعدد</button></div></header>
   <input type="checkbox" switch id="haptic" tabindex="-1" aria-hidden="true">
   <label id="mTap" for="haptic">
+    <span id="wPos"></span>
     <span id="mText"></span>
     <span id="mSrc"></span>
     <svg id="mBeads" viewBox="0 0 300 380" aria-hidden="true"></svg>
     <span id="mHint"></span>
   </label>
   <div id="mFoot"><button class="tool" id="mUndo">− ١</button><button class="tool" id="mReset">↺ من الأول</button></div>
+  <div id="wPanel" class="sheet" hidden><div style="max-width:540px;margin:0 auto">
+    <div class="row"><b style="font-size:20px">الوِرْد</b><button class="tool" id="wClose">إغلاق</button></div>
+    <p class="hint">رتّب أذكارك وعددها. كل ما تخلص واحد يظهر اللي بعده.</p>
+    <ol id="wList"></ol>
+    <button class="opt2" id="wAdd">＋ أضف ذكر</button>
+    <button class="opt2" id="wPray">＋ أضف أذكار بعد الصلاة</button>
+    <button class="opt2 go" id="wStart">ابدأ الوِرْد</button>
+    <button class="opt2" id="wResume">كمّل من مكانك</button>
+    <button class="opt2" id="wStop">اخرج من الوِرْد للعد الحر</button>
+  </div></div>
   <div id="mPick" hidden><div class="in" style="max-width:540px;margin:0 auto">
     <div class="row"><b style="font-size:20px">الذكر والعدد</b><button class="tool" id="mDone">تم</button></div>
-    <h3>العدد</h3><div class="chips" id="mTargets"></div>
-    <div class="row" style="margin-top:8px"><input id="mOwnN" type="number" inputmode="numeric" min="1" max="10000" placeholder="عدد تاني" style="flex:1"><button class="tool" id="mOwnNOk">اختار</button></div>
+    <div id="mCountBox"><h3>العدد</h3><div class="chips" id="mTargets"></div>
+    <div class="row" style="margin-top:8px"><input id="mOwnN" type="number" inputmode="numeric" min="1" max="10000" placeholder="عدد تاني" style="flex:1"><button class="tool" id="mOwnNOk">اختار</button></div></div>
     <h3>الذكر</h3><div id="mList"></div>
     <div class="row" style="margin-top:8px"><input id="mOwn" placeholder="اكتب ذكر أو دعاء تاني" style="flex:1"><button class="tool" id="mOwnOk">اختار</button></div>
   </div></div>
@@ -191,7 +217,14 @@ const find=x=>ADHKAR.find(d=>d.x===x);
 /* keep a count begun under the older spelling of the same dhikr */
 if(!find(M.text)){const d=ADHKAR.find(d=>bare(d.x)===bare(M.text));if(d){M.counts[d.x]=M.counts[M.text]||0;M.text=d.x}}
 const saveM=()=>store.set('adeya.masbaha',M);
-const count=()=>M.counts[M.text]||0;
+M.ward=M.ward||[];
+const inW=()=>!!(M.run&&M.ward[M.run.i]);
+const item=()=>inW()?M.ward[M.run.i]:null;
+const text=()=>inW()?item().x:M.text;
+const target=()=>inW()?item().n:M.target;
+const count=()=>inW()?M.run.c:M.counts[M.text]||0;
+const setCount=v=>{if(inW())M.run.c=v;else M.counts[M.text]=v;saveM()};
+let gap=0;
 const NS='http://www.w3.org/2000/svg',svg=$('mBeads'),beads=[];
 const sv=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
 sv('circle',{cx:150,cy:145,r:128,class:'cord'});
@@ -200,13 +233,15 @@ sv('ellipse',{cx:150,cy:286,rx:9,ry:16,class:'b on'});sv('circle',{cx:150,cy:310
 for(let i=-3;i<=3;i++)sv('path',{d:'M150 316 Q'+(150+i*4)+' 345 '+(150+i*7)+' 372',class:'cord'});
 const num=sv('text',{x:150,y:160,'text-anchor':'middle',id:'mNum'}),of=sv('text',{x:150,y:195,'text-anchor':'middle',id:'mOf'});
 function drawM(){
-  const n=count(),done=n>=M.target;
-  $('mText').textContent=M.text;$('mText').style.fontSize=(M.text.length>200?17:M.text.length>90?19:23)+'px';
-  $('mSrc').textContent=find(M.text)?find(M.text).src:'';num.textContent=AR(n);of.textContent='من '+AR(M.target);
+  const n=count(),done=n>=target(),x=text(),d=find(x);
+  $('mText').textContent=x;$('mText').style.fontSize=(x.length>200?17:x.length>90?19:23)+'px';
+  $('mSrc').textContent=d?d.src:'';num.textContent=AR(n);of.textContent='من '+AR(target());
+  $('wPos').textContent=inW()?'الوِرْد · '+AR(M.run.i+1)+' من '+AR(M.ward.length):'';
+  $('mChoose').hidden=inW();
   const lit=done?33:n===0?0:((n-1)%33)+1;
   beads.forEach((b,i)=>b.setAttribute('class','b'+(i<lit-1||done?' on':i===lit-1?' now':'')));
   $('masbaha').classList.toggle('done',done);
-  $('mHint').textContent=done?'✓ خلصت. دوس «من الأول» لجولة جديدة':'دوس في أي مكان';
+  $('mHint').textContent=done?(inW()?'✓ تم الوِرْد. تقبّل الله':'✓ خلصت. دوس «من الأول» لجولة جديدة'):'دوس في أي مكان';
   if(done)$('mTap').removeAttribute('for');else $('mTap').setAttribute('for','haptic');
 }
 let ac;
@@ -214,21 +249,59 @@ function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)
 function tone(freq,when,dur,vol,type){const a=audio();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur)}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 $('haptic').addEventListener('change',()=>{
-  if(count()>=M.target)return;
-  M.counts[M.text]=count()+1;saveM();drawM();
-  if(count()>=M.target){buzz([700,200,700]);[0,.35,.7].forEach((w,i)=>tone([660,880,1100][i],w,i===2?1.4:.5,.5,'sine'))}
-  else{buzz(35);tone(1800,0,.035,.25,'square')}
+  if(gap||count()>=target())return;
+  setCount(count()+1);drawM();
+  if(count()<target()){buzz(35);tone(1800,0,.035,.25,'square');return}
+  if(inW()&&M.run.i<M.ward.length-1){
+    /* between two adhkar: ticks stop for a moment, then the next one starts */
+    buzz([250,120,250]);tone(880,0,.25,.45,'sine');tone(1175,.28,.4,.45,'sine');
+    $('mHint').textContent='✓ التالي: '+M.ward[M.run.i+1].x.slice(0,40);$('mTap').removeAttribute('for');
+    M.run={i:M.run.i+1,c:0};saveM();
+    gap=setTimeout(()=>{gap=0;drawM()},1600);return;
+  }
+  buzz([700,200,700]);[0,.35,.7].forEach((w,i)=>tone([660,880,1100][i],w,i===2?1.4:.5,.5,'sine'));
 });
+const endGap=()=>{if(gap){clearTimeout(gap);gap=0}};
 let lock;
 async function awake(){try{if(!$('masbaha').hidden&&navigator.wakeLock&&!document.hidden)lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',awake);
 function showM(on){$('masbaha').hidden=!on;M.open=on;saveM();if(on){drawM();awake()}else{if(lock){lock.release().catch(()=>{});lock=null}render()}}
 $('mOpen').onclick=()=>showM(true);$('mBack').onclick=()=>showM(false);
-$('mUndo').onclick=()=>{M.counts[M.text]=Math.max(0,count()-1);saveM();drawM()};
+$('mUndo').onclick=()=>{
+  if(gap){endGap();const i=M.run.i-1;M.run={i,c:M.ward[i].n-1};saveM();drawM();return}
+  setCount(Math.max(0,count()-1));drawM()};
 let armedM=0;
-$('mReset').onclick=e=>{const b=e.currentTarget;if(count()<M.target&&count()>0&&Date.now()-armedM>4000){armedM=Date.now();b.textContent='دوس تاني للتأكيد';return}armedM=0;b.textContent='↺ من الأول';M.counts[M.text]=0;saveM();drawM()};
+$('mReset').onclick=e=>{const b=e.currentTarget,dirty=inW()?(M.run.i>0||count()>0)&&!(M.run.i===M.ward.length-1&&count()>=target()):count()<target()&&count()>0;
+  if(dirty&&Date.now()-armedM>4000){armedM=Date.now();b.textContent='دوس تاني للتأكيد';return}
+  armedM=0;b.textContent='↺ من الأول';endGap();if(inW())M.run={i:0,c:0};else M.counts[M.text]=0;saveM();drawM()};
+let adding=false;
+const PRAY=[['أَسْتَغْفِرُ اللَّهَ',3],['سُبْحَانَ اللَّهِ',33],['الْحَمْدُ لِلَّهِ',33],['اللَّهُ أَكْبَرُ',33]];
+function drawWard(){
+  const L=$('wList');L.textContent='';
+  M.ward.forEach((w,i)=>{
+    const li=el('li'),tx=el('div',null,w.x,'wx'),r=el('div',null,null,'wr');
+    const inp=el('input');inp.type='number';inp.inputMode='numeric';inp.min=1;inp.value=w.n;inp.setAttribute('aria-label','العدد');
+    inp.onchange=()=>{const n=Math.floor(+inp.value);w.n=n>0?Math.min(n,10000):w.n;inp.value=w.n;M.run=null;saveM();drawWard()};
+    const btn=(label,fn,off)=>{const b=el('button',null,label,'tool');b.disabled=off;b.onclick=()=>{fn();M.run=null;saveM();drawWard()};return b};
+    r.append(el('span',null,'العدد'),inp,
+      btn('↑',()=>M.ward.splice(i-1,0,...M.ward.splice(i,1)),i===0),
+      btn('↓',()=>M.ward.splice(i+1,0,...M.ward.splice(i,1)),i===M.ward.length-1),
+      btn('حذف',()=>M.ward.splice(i,1),false));
+    li.append(tx,r);L.append(li)});
+  $('wStart').hidden=!M.ward.length;
+  $('wStart').textContent=M.run?'ابدأ من الأول':'ابدأ الوِرْد';
+  $('wResume').hidden=$('wStop').hidden=!M.run;
+}
+const closeWard=()=>{$('wPanel').hidden=true;drawM()};
+$('wOpen').onclick=()=>{endGap();drawWard();$('wPanel').hidden=false};
+$('wClose').onclick=closeWard;$('wResume').onclick=closeWard;
+$('wStart').onclick=()=>{M.run={i:0,c:0};saveM();audio();closeWard()};
+$('wStop').onclick=()=>{M.run=null;saveM();closeWard()};
+$('wPray').onclick=()=>{PRAY.forEach(([x,n])=>M.ward.push({x,n}));const t=ADHKAR.find(d=>d.src.includes('٣٢٩٣'));if(t)M.ward.push({x:t.x,n:1});M.run=null;saveM();drawWard()};
+$('wAdd').onclick=()=>{adding=true;drawPick();$('mPick').hidden=false};
 function drawPick(){
   const T=$('mTargets');T.textContent='';
+  $('mCountBox').hidden=adding;
   [...new Set([33,100,1000,M.target])].forEach(n=>{const b=el('button',null,AR(n),n===M.target?'cur':'');b.onclick=()=>{M.target=M.own=n;saveM();drawPick();drawM()};T.append(b)});
   const L=$('mList');L.textContent='';
   const own=find(M.text)?[]:[{g:'ذكر كتبته',x:M.text,n:null,src:'',when:''}];
@@ -237,12 +310,16 @@ function drawPick(){
     if(d.g!==group){group=d.g;L.append(el('h4',null,group))}
     const b=el('button',null,null,'opt'+(d.x===M.text?' cur':''));b.append(el('span',null,d.x));
     const meta=[d.n?AR(d.n)+' مرة':'',d.when,d.src].filter(Boolean).join(' · ');if(meta)b.append(el('small',null,meta));
-    b.onclick=()=>{M.text=d.x;M.target=d.n||M.own||100;saveM();$('mPick').hidden=true;drawM()};L.append(b)});
+    b.onclick=()=>choose(d.x,d.n);L.append(b)});
 }
-$('mChoose').onclick=()=>{drawPick();$('mPick').hidden=false};
+function choose(x,n){
+  $('mPick').hidden=true;
+  if(adding){M.ward.push({x,n:n||100});M.run=null;saveM();drawWard();const L=$('wPanel');L.scrollTop=L.scrollHeight;return}
+  M.text=x;M.target=n||M.own||100;saveM();drawM()}
+$('mChoose').onclick=()=>{adding=false;drawPick();$('mPick').hidden=false};
 $('mDone').onclick=()=>$('mPick').hidden=true;
 $('mOwnNOk').onclick=()=>{const n=Math.floor(+$('mOwnN').value);if(n>0){M.target=M.own=Math.min(n,10000);$('mOwnN').value='';saveM();drawPick();drawM()}};
-$('mOwnOk').onclick=()=>{const x=$('mOwn').value.trim();if(x){M.text=x;$('mOwn').value='';saveM();$('mPick').hidden=true;drawM()}};
+$('mOwnOk').onclick=()=>{const x=$('mOwn').value.trim();if(x){$('mOwn').value='';choose(x,null)}};
 if(M.open)showM(true);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('./')).then(hit=>{
