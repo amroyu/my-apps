@@ -477,31 +477,33 @@ function tick(){
 }
 setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
 /* the list of what was recorded: every line can be renamed, retimed or removed. -1 is leaving the house */
-let edit=null;
+let edit=null,OLD=[],openOld=null;
+const loadOld=()=>{OLD=store.get('adeya.trips',[])},saveOld=()=>store.set('adeya.trips',OLD);
+const keep=T=>{if(T===TR)saveT();else saveOld()};
 const hm=ms=>new Date(ms).toTimeString().slice(0,5);
 /* the new clock time lands on the day nearest to the old moment (trips can cross midnight) */
 const reTime=(old,v)=>{const[h,m]=v.split(':').map(Number),d=new Date(old);d.setHours(h,m,hm(old)===v?new Date(old).getSeconds():0,0);
   if(d-old>432e5)d.setDate(d.getDate()-1);if(old-d>432e5)d.setDate(d.getDate()+1);return Math.min(+d,Date.now())};
-function saveRow(i,name,v){
-  if(i<0){if(v)TR.start=Math.min(reTime(TR.start,v),TR.ev.length?TR.ev[0].at:Date.now())}
-  else{const e=TR.ev[i];if(name)e.label=name;if(v){e.at=Math.max(TR.start,reTime(e.at,v));if(e.k==='home')TR.end=e.at}TR.ev.sort((a,b)=>a.at-b.at)}
-  edit=null;saveT();drawTrip();tick()}
-function removeRow(i){
-  const[e]=TR.ev.splice(i,1);
-  if(e.k==='lap'){TR.ev.forEach(x=>{if(x.k==='lap'&&x.m===e.m&&x.n>e.n){x.label=x.label.replace(AR(x.n),AR(x.n-1));x.n--}});P[e.m]=Math.max(0,P[e.m]-1);store.set('adeya.laps',P)}
-  if(e.k==='home')TR.end=null;
-  edit=null;saveT();drawLaps();drawTrip();tick()}
-function moves(B){
-  const h=el('h4',null,'تحركاتي');h.id='tList';B.append(h,el('p',null,'دوس «✎» على أي سطر عشان تغير اسمه أو ساعته أو تمسحه.','hint'));
-  const rows=rowsOf(TR).map((r,i)=>[r,i]).reverse();rows.push([{label:'الخروج من البيت',at:TR.start},-1]);
+function saveRow(T,i,name,v){
+  if(i<0){if(v)T.start=Math.min(reTime(T.start,v),T.ev.length?T.ev[0].at:Date.now())}
+  else{const e=T.ev[i];if(name)e.label=name;if(v){e.at=Math.max(T.start,reTime(e.at,v));if(e.k==='home')T.end=e.at}T.ev.sort((a,b)=>a.at-b.at)}
+  edit=null;keep(T);drawTrip();tick()}
+function removeRow(T,i){
+  const[e]=T.ev.splice(i,1);
+  if(e.k==='lap'){T.ev.forEach(x=>{if(x.k==='lap'&&x.m===e.m&&x.n>e.n){x.label=x.label.replace(AR(x.n),AR(x.n-1));x.n--}});if(T===TR){P[e.m]=Math.max(0,P[e.m]-1);store.set('adeya.laps',P)}}
+  if(e.k==='home')T.end=null;
+  edit=null;keep(T);drawLaps();drawTrip();tick()}
+function moves(B,T){
+  const h=el('h4',null,T===TR?'تحركاتي':'تعديل السطور');if(T===TR)h.id='tList';B.append(h,el('p',null,'دوس «✎» على أي سطر عشان تغير اسمه أو ساعته أو تمسحه.','hint'));
+  const rows=rowsOf(T).map((r,i)=>[r,i]).reverse();rows.push([{label:'الخروج من البيت',at:T.start},-1]);
   rows.forEach(([r,i])=>{
     const c=el('div',null,null,'hc sr'),l=el('div',null,null,'sl');l.append(el('div',null,r.label),el('small',null,clock(r.at)));c.append(l);
     if(i>=0)c.append(el('b',null,dur(r.d),'tb'));
-    const b=el('button',null,'✎','tool');b.setAttribute('aria-label','تعديل');b.onclick=()=>{edit=edit===i?null:i;drawTrip()};c.append(b);B.append(c);
-    if(edit!==i)return;
+    const b=el('button',null,'✎','tool');b.setAttribute('aria-label','تعديل');const on=edit&&edit.T===T&&edit.i===i;b.onclick=()=>{edit=on?null:{T,i};drawTrip()};c.append(b);B.append(c);
+    if(!on)return;
     const f=el('div',null,null,'hc edf'),n=el('input'),w=el('input');n.value=r.label;n.disabled=i<0;n.setAttribute('aria-label','الاسم');w.type='time';w.value=hm(r.at);w.setAttribute('aria-label','الساعة');
-    const ok=el('button',null,'✓ احفظ','opt2 go');ok.onclick=()=>saveRow(i,n.value.trim(),w.value===hm(r.at)?'':w.value);f.append(n,w,ok);
-    if(i>=0){const d=el('button',null,'🗑 امسح السطر','opt2');d.onclick=()=>{if(sure(d,'دوس تاني للتأكيد'))removeRow(i)};f.append(d)}
+    const ok=el('button',null,'✓ احفظ','opt2 go');ok.onclick=()=>saveRow(T,i,n.value.trim(),w.value===hm(r.at)?'':w.value);f.append(n,w,ok);
+    if(i>=0){const d=el('button',null,'🗑 امسح السطر','opt2');d.onclick=()=>{if(sure(d,'دوس تاني للتأكيد'))removeRow(T,i)};f.append(d)}
     B.append(f)});
 }
 /* rows: each event with the time it took since the one before it */
@@ -521,22 +523,29 @@ function report(B,T){
   const copy=el('button',null,'📋 انسخ التقرير','opt2');copy.onclick=()=>navigator.clipboard.writeText(reportText(T)).then(()=>copy.textContent='✓ اتنسخ').catch(()=>copy.textContent='مقدرتش أنسخ، خد سكرين شوت');B.append(copy);
 }
 function startTrip(at){
-  if(TR){store.set('adeya.trips',[...store.get('adeya.trips',[]),TR]);P.t=P.s=0;P.mode='t';store.set('adeya.laps',P)}
+  if(TR){loadOld();OLD.push(TR);saveOld();P.t=P.s=0;P.mode='t';store.set('adeya.laps',P)}
   TR={start:at,end:null,ev:[]};saveT();drawLaps();drawTrip();tick()}
 let tArm=0;
 const sure=(b,label)=>{if(Date.now()-tArm>4000||b.dataset.a!=='1'){tArm=Date.now();b.dataset.a='1';b.textContent=label;return false}tArm=0;return true};
 function drawTrip(){
   const B=$('tBody');B.textContent='';
   const btn=(txt,cls,fn)=>{const b=el('button',null,txt,cls);b.onclick=()=>fn(b);B.append(b);return b};
-  const past=()=>{const old=store.get('adeya.trips',[]);if(!old.length)return;B.append(el('h4',null,'عمرات قبل كده'));
-    old.slice().reverse().forEach(T=>{const d=el('details'),s=el('summary',null,new Date(T.start).toLocaleDateString('ar-EG')+(T.end?' · '+dur(T.end-T.start):''));d.append(s);report(d,T);B.append(d)})};
+  /* finished and cancelled runs: open one to edit its lines or delete it. Deleted ones can be brought back. */
+  const day=T=>new Date(T.start).toLocaleDateString('ar-EG')+' · '+clock(T.start)+(T.end?' · '+dur(T.end-T.start):'')+(T.cancelled?' · ملغية':'');
+  const past=()=>{const live=OLD.filter(T=>!T.deleted),gone=OLD.filter(T=>T.deleted);
+    if(live.length)B.append(el('h4',null,'عمرات قبل كده'),el('p',null,'دوس على أي واحدة عشان تعدلها أو تمسحها.','hint'));
+    live.slice().reverse().forEach(T=>{const d=el('details'),s=el('summary',null,day(T));d.open=openOld===T;d.append(s);
+      d.ontoggle=()=>{if(d.open)openOld=T;else if(openOld===T)openOld=null};
+      report(d,T);moves(d,T);const x=el('button',null,'🗑 امسح العمرة دي','opt2');x.onclick=()=>{if(sure(x,'دوس تاني للتأكيد')){T.deleted=true;edit=null;saveOld();drawTrip()}};d.append(x);B.append(d)});
+    if(gone.length){const d=el('details');d.append(el('summary',null,'الممسوحة ('+AR(gone.length)+')'));
+      gone.slice().reverse().forEach(T=>{const c=el('div',null,null,'hc sr'),r=el('button',null,'رجّعها','tool');r.onclick=()=>{delete T.deleted;saveOld();drawTrip()};c.append(el('div',null,day(T),'sl'),r);d.append(c)});B.append(d)}};
   if(!TR){
     B.append(el('p',null,'دوس ابدأ وانت خارج من باب البيت. بعدها سجّل كل ما توصل نقطة، والأشواط بتتسجل لوحدها من زرار 🕋.','hint'));
     btn('▶ ابدأ دلوقتي','opt2 go',()=>startTrip(Date.now()));
     const w=el('div',null,null,'wr'),i=el('input');i.type='time';i.id='tAt';w.append(el('span',null,'أو خرجت الساعة'),i);B.append(w);
     btn('ابدأ من الساعة دي','opt2',()=>{if(!i.value)return;const[h,m]=i.value.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d>Date.now())d.setDate(d.getDate()-1);startTrip(+d)});
     past();return}
-  if(TR.end){report(B,TR);moves(B);btn('▶ ابدأ عمرة جديدة','opt2',b=>{if(sure(b,'دوس تاني: التقرير ده هيتحفظ ونبدأ من جديد'))startTrip(Date.now())});past();return}
+  if(TR.end){report(B,TR);moves(B,TR);btn('🗑 امسح التقرير ده','opt2',b=>{if(sure(b,'دوس تاني للتأكيد')){OLD.push(Object.assign({},TR,{deleted:true}));saveOld();TR=null;saveT();edit=null;drawTrip();tick()}});btn('▶ ابدأ عمرة جديدة','opt2',b=>{if(sure(b,'دوس تاني: التقرير ده هيتحفظ ونبدأ من جديد'))startTrip(Date.now())});past();return}
   const top=el('div',null,null,'st');
   [['من آخر نقطة','tNow'],['من البيت','tAll']].forEach(([k,id])=>{const c=el('div',null,null,'hc'),v=el('b',null,'','tb');v.id=id;c.append(v,el('small',null,k));top.append(c)});
   B.append(top);
@@ -548,12 +557,12 @@ function drawTrip(){
   B.append(el('p',null,'أو سجّل نقطة تانية:','hint'),chips);
   const row=el('div',null,null,'wr'),own=el('input');own.placeholder='نقطة من عندك';own.id='tOwn';const ok=el('button',null,'سجّل','tool');
   ok.onclick=()=>{const x=own.value.trim();if(x)mark('own',x)};row.append(own,ok);B.append(row);
-  moves(B);
+  moves(B,TR);
   if(TR.ev.length)btn('↩ امسح آخر نقطة','opt2',b=>{if(sure(b,'دوس تاني للتأكيد')){const e=TR.ev.pop();if(e.k==='lap'){P[e.m]=Math.max(0,e.n-1);store.set('adeya.laps',P)}saveT();drawLaps();drawTrip();tick()}});
-  btn('إلغاء التايمر','opt2',b=>{if(sure(b,'دوس تاني: هيتلغي التايمر ده')){store.set('adeya.trips',[...store.get('adeya.trips',[]),Object.assign({cancelled:true},TR,{end:Date.now()})]);TR=null;saveT();drawTrip();tick()}});
+  btn('إلغاء التايمر','opt2',b=>{if(sure(b,'دوس تاني: هيتلغي التايمر ده')){OLD.push(Object.assign({cancelled:true},TR,{end:Date.now()}));saveOld();TR=null;saveT();drawTrip();tick()}});
   past();
 }
-const openTrip=()=>{edit=null;$('lSay').hidden=true;$('lBox').hidden=true;drawTrip();tick();$('tPanel').hidden=false;$('tPanel').scrollTop=0};
+const openTrip=()=>{edit=null;openOld=null;loadOld();$('lSay').hidden=true;$('lBox').hidden=true;drawTrip();tick();$('tPanel').hidden=false;$('tPanel').scrollTop=0};
 document.querySelectorAll('.tm').forEach(b=>b.onclick=openTrip);
 $('tClose').onclick=()=>{$('tPanel').hidden=true;if(!$('masbaha').hidden)showM(false)};
 $('tMoves').onclick=()=>{const m=$('tList');if(m)m.scrollIntoView({behavior:'smooth'});else{const d=$('tBody').querySelector('details');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}}};
