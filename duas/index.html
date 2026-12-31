@@ -128,6 +128,15 @@ header .row{gap:5px}
 .laps{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #lSay{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));margin:0 auto;max-width:420px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent-ink);border-radius:14px;padding:12px;text-align:center;font-size:19px;font-weight:700;z-index:7;pointer-events:none}
 #lSay[hidden]{display:none}
+.lw{flex:none;position:relative;display:flex}
+.tm{position:absolute;bottom:calc(100% + 14px);right:0;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:5px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#mFoot .tm{font-size:13px;padding:5px 10px}
+#tPanel{z-index:7}#tPanel h4{margin-top:16px;color:var(--head)}
+#tPanel .wr input{flex:1;width:auto}#tPanel .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#tPanel .chips button{font-size:14px;padding:8px 12px}
+#tPanel .st{gap:6px}#tPanel .st .hc{min-width:0;padding:10px 4px}#tPanel .st b.tb{font-size:21px}#tPanel input{min-width:0}#tPanel .sr>b.tb{font-size:18px;font-variant-numeric:tabular-nums}
+#tPanel summary{padding:10px 0;font-weight:700}
+#lGo[hidden]{display:none}
+#lSay{bottom:calc(135px + env(safe-area-inset-bottom))!important}
 #ready{position:fixed;left:14px;right:14px;bottom:100px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:15px;pointer-events:none;z-index:3}
 </style>
 </head>
@@ -139,12 +148,16 @@ header .row{gap:5px}
   <div id="bar"><i></i></div>
 </header>
 <main id="page"><div id="content"></div></main>
-<footer><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button><button id="prev">السابق</button><button id="next">✓ قلته</button></footer>
+<footer><span class="lw"><button class="tm" aria-label="تايمر العمرة"></button><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button></span><button id="prev">السابق</button><button id="next">✓ قلته</button></footer>
 </div>
 <div id="menu" hidden><div class="in">
   <div class="row"><b style="font-size:20px">الأقسام</b><button class="tool" id="close">إغلاق</button></div>
   <ul id="list"></ul>
   <ul><li><button id="restart">↺ ابدأ من الأول</button></li></ul>
+</div></div>
+<div id="tPanel" class="sheet" hidden><div style="max-width:540px;margin:0 auto">
+  <div class="row"><b style="font-size:20px">تايمر العمرة</b><button class="tool" id="tClose">رجوع</button></div>
+  <div id="tBody"></div>
 </div></div>
 <div id="lSay" hidden></div>
 <div id="lBox" hidden><div id="lCard">
@@ -152,6 +165,7 @@ header .row{gap:5px}
   <div class="lm"><button data-m="t">الطواف</button><button data-m="s">السعي</button></div>
   <div id="lNum"></div><p id="lInfo"></p>
   <p class="hint">دوسة على الزرار تعدّ شوط، ودوسة طويلة تفتح الصفحة دي.</p>
+  <button id="lGo" class="opt2" hidden></button>
   <button id="lAdd">＋ خلصت شوط</button>
   <div class="lm"><button id="lUndo">− ١</button><button id="lReset">تصفير</button></div>
 </div></div>
@@ -163,7 +177,7 @@ header .row{gap:5px}
     <svg id="mBeads" viewBox="0 0 300 380" aria-hidden="true"></svg>
     <span id="mHint"></span>
   </label>
-  <div id="mFoot"><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button><button class="tool" id="mUndo">− ١</button><button class="tool" id="sOpen" aria-label="إحصائياتي">📊</button><button class="tool" id="mReset">↺ من الأول</button></div>
+  <div id="mFoot"><span class="lw"><button class="tm" aria-label="تايمر العمرة"></button><button class="laps" aria-label="عداد الأشواط">🕋 <b></b></button></span><button class="tool" id="mUndo">− ١</button><button class="tool" id="sOpen" aria-label="إحصائياتي">📊</button><button class="tool" id="mReset">↺ من الأول</button></div>
   <div id="hPanel" class="sheet" hidden><div style="max-width:540px;margin:0 auto">
     <div class="row"><b style="font-size:20px">الأحاديث</b><button class="tool" id="hClose">رجوع</button></div>
     <div id="hBody"></div>
@@ -404,6 +418,8 @@ function drawLaps(){
   document.querySelectorAll('.laps b').forEach(b=>b.textContent=(P.mode==='t'?'طواف ':'سعي ')+AR(n)+'/'+AR(7));
   document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('cur',b.dataset.m===P.mode));
   $('lNum').textContent=AR(n)+' من '+AR(7);
+  const st=P.mode==='t'?'tstart':'sstart';
+  $('lGo').hidden=!(tripOn()&&n===0&&!has(st));$('lGo').textContent='▶ ابدأ '+(P.mode==='t'?'الطواف':'السعي')+' (يبدأ وقت الشوط الأول)';
   $('lInfo').textContent=done?(P.mode==='t'?'✓ تم الطواف، ٧ أشواط':'✓ تم السعي، ٧ أشواط، وانتهيت عند المروة'):
     'إنت دلوقتي في الشوط '+AR(n+1)+(P.mode==='s'?(n%2?'، من المروة إلى الصفا':'، من الصفا إلى المروة'):'');
   $('lAdd').disabled=done;$('lReset').textContent='تصفير';lArmed=0;
@@ -414,7 +430,7 @@ let lHold=0,lHeld=false,lShown=0,lToast=0;
 const openLaps=()=>{drawLaps();$('lBox').hidden=false;lShown=Date.now()};
 const say=m=>{$('lSay').textContent=m;$('lSay').hidden=false;clearTimeout(lToast);lToast=setTimeout(()=>$('lSay').hidden=true,2500)};
 function addLap(){
-  if(Date.now()-lLast<1000||P[P.mode]>=7)return false;lLast=Date.now();P[P.mode]++;setLaps();
+  if(Date.now()-lLast<1000||P[P.mode]>=7)return false;lLast=Date.now();P[P.mode]++;lapEvent();setLaps();
   audio();buzz(P[P.mode]===7?[700,200,700]:120);tone(880,0,.2,.4,'sine');return true}
 const release=()=>{clearTimeout(lHold);if(lHeld)lShown=Date.now()};
 document.querySelectorAll('.laps').forEach(b=>{
@@ -429,11 +445,88 @@ $('lBox').addEventListener('click',e=>{if(Date.now()-lShown<400){e.stopPropagati
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;setLaps()});
 let lLast=0;
 $('lAdd').onclick=addLap;
-$('lUndo').onclick=()=>{P[P.mode]=Math.max(0,P[P.mode]-1);lLast=0;setLaps()};
-$('lReset').onclick=()=>{if(!P[P.mode])return;if(Date.now()-lArmed>4000){$('lReset').textContent='دوس تاني للتأكيد';lArmed=Date.now();return}P[P.mode]=0;setLaps()};
+$('lUndo').onclick=()=>{dropLap(false);P[P.mode]=Math.max(0,P[P.mode]-1);lLast=0;setLaps()};
+$('lReset').onclick=()=>{if(!P[P.mode])return;if(Date.now()-lArmed>4000){$('lReset').textContent='دوس تاني للتأكيد';lArmed=Date.now();return}dropLap(true);P[P.mode]=0;setLaps()};
 $('lClose').onclick=()=>$('lBox').hidden=true;
 $('lBox').onclick=e=>{if(e.target===$('lBox'))$('lBox').hidden=true};
-drawLaps();
+/* ---- umrah trip timer: only timestamps are stored, so closing the page loses nothing ---- */
+const CP=[['ihram','الإحرام من الميقات'],['makkah','الوصول لمكة'],['haram','دخول الحرم'],['tstart','بداية الطواف'],['maqam','ركعتين خلف المقام'],['zamzam','زمزم'],['sstart','بداية السعي'],['halq','الحلق أو التقصير'],['leave','الخروج من الحرم'],['home','الرجوع للبيت']];
+let TR=store.get('adeya.trip',null);
+const saveT=()=>store.set('adeya.trip',TR);
+const tripOn=()=>!!(TR&&!TR.end);
+const has=k=>!!(TR&&TR.ev.some(e=>e.k===k));
+const dur=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=v=>AR(String(v).padStart(2,'0')).padStart(2,AR(0));
+  return (h?AR(h)+':'+p(m):AR(m))+':'+p(s%60)};
+const clock=ms=>new Date(ms).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+const lastAt=()=>TR.ev.length?TR.ev[TR.ev.length-1].at:TR.start;
+function addEv(k,label,extra){TR.ev.push(Object.assign({k,label,at:Date.now()},extra));if(k==='home')TR.end=Date.now();
+  if(k==='tstart'||k==='sstart'){P.mode=k[0];store.set('adeya.laps',P)}saveT();drawLaps();tick()}
+function lapEvent(){if(!tripOn())return;const m=P.mode,n=P[m];addEv('lap',(m==='t'?'الطواف':'السعي')+' · الشوط '+AR(n),{m,n})}
+function dropLap(all){if(!tripOn())return;
+  if(all)TR.ev=TR.ev.filter(e=>!(e.k==='lap'&&e.m===P.mode));
+  else{const i=TR.ev.map(e=>e.k==='lap'&&e.m===P.mode&&e.n===P[P.mode]).lastIndexOf(true);if(i>=0)TR.ev.splice(i,1)}saveT();tick()}
+function tick(){
+  const txt=tripOn()?'⏱ '+dur(Date.now()-lastAt()):TR?'⏱ التقرير':'⏱ ابدأ';
+  document.querySelectorAll('.tm').forEach(b=>b.textContent=txt);
+  const n=$('tNow');if(n&&tripOn()){n.textContent=dur(Date.now()-lastAt());$('tAll').textContent=dur(Date.now()-TR.start)}
+}
+setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
+/* rows: each event with the time it took since the one before it */
+const rowsOf=T=>{let prev=T.start;return T.ev.map(e=>{const r={label:e.label,at:e.at,d:e.at-prev};prev=e.at;return r})};
+const span=(T,m)=>{const laps=T.ev.filter(e=>e.k==='lap'&&e.m===m);if(!laps.length)return null;
+  const s=T.ev.find(e=>e.k===m+'start'),i=T.ev.indexOf(laps[0]);const from=s?s.at:i>0?T.ev[i-1].at:T.start;return laps[laps.length-1].at-from};
+function reportText(T){
+  const d=new Date(T.start),L=['تقرير العمرة '+d.toLocaleDateString('ar-EG'),'الخروج من البيت: '+clock(T.start)];
+  if(T.end)L.push('الوقت الكامل: '+dur(T.end-T.start));
+  if(span(T,'t')!=null)L.push('الطواف: '+dur(span(T,'t')));if(span(T,'s')!=null)L.push('السعي: '+dur(span(T,'s')));
+  rowsOf(T).forEach(r=>L.push(r.label+' — '+clock(r.at)+' — أخد '+dur(r.d)));return L.join('\n')}
+function report(B,T){
+  const top=el('div',null,null,'st');
+  [['الوقت الكامل',T.end?T.end-T.start:null],['الطواف',span(T,'t')],['السعي',span(T,'s')]].forEach(([k,v])=>{if(v==null)return;const c=el('div',null,null,'hc');c.append(el('b',null,dur(v),'tb'),el('small',null,k));top.append(c)});
+  B.append(top,el('p',null,'خرجت من البيت '+clock(T.start),'hint'));
+  rowsOf(T).forEach(r=>{const c=el('div',null,null,'hc sr'),l=el('div',null,null,'sl');l.append(el('div',null,r.label),el('small',null,clock(r.at)));c.append(l,el('b',null,dur(r.d),'tb'));B.append(c)});
+  const copy=el('button',null,'📋 انسخ التقرير','opt2');copy.onclick=()=>navigator.clipboard.writeText(reportText(T)).then(()=>copy.textContent='✓ اتنسخ').catch(()=>copy.textContent='مقدرتش أنسخ، خد سكرين شوت');B.append(copy);
+}
+function startTrip(at){
+  if(TR){store.set('adeya.trips',[...store.get('adeya.trips',[]),TR]);P.t=P.s=0;P.mode='t';store.set('adeya.laps',P)}
+  TR={start:at,end:null,ev:[]};saveT();drawLaps();drawTrip();tick()}
+let tArm=0;
+const sure=(b,label)=>{if(Date.now()-tArm>4000||b.dataset.a!=='1'){tArm=Date.now();b.dataset.a='1';b.textContent=label;return false}tArm=0;return true};
+function drawTrip(){
+  const B=$('tBody');B.textContent='';
+  const btn=(txt,cls,fn)=>{const b=el('button',null,txt,cls);b.onclick=()=>fn(b);B.append(b);return b};
+  const past=()=>{const old=store.get('adeya.trips',[]);if(!old.length)return;B.append(el('h4',null,'عمرات قبل كده'));
+    old.slice().reverse().forEach(T=>{const d=el('details'),s=el('summary',null,new Date(T.start).toLocaleDateString('ar-EG')+(T.end?' · '+dur(T.end-T.start):''));d.append(s);report(d,T);B.append(d)})};
+  if(!TR){
+    B.append(el('p',null,'دوس ابدأ وانت خارج من باب البيت. بعدها سجّل كل ما توصل نقطة، والأشواط بتتسجل لوحدها من زرار 🕋.','hint'));
+    btn('▶ ابدأ دلوقتي','opt2 go',()=>startTrip(Date.now()));
+    const w=el('div',null,null,'wr'),i=el('input');i.type='time';i.id='tAt';w.append(el('span',null,'أو خرجت الساعة'),i);B.append(w);
+    btn('ابدأ من الساعة دي','opt2',()=>{if(!i.value)return;const[h,m]=i.value.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d>Date.now())d.setDate(d.getDate()-1);startTrip(+d)});
+    past();return}
+  if(TR.end){report(B,TR);btn('▶ ابدأ عمرة جديدة','opt2',b=>{if(sure(b,'دوس تاني: التقرير ده هيتحفظ ونبدأ من جديد'))startTrip(Date.now())});past();return}
+  const top=el('div',null,null,'st');
+  [['من آخر نقطة','tNow'],['من البيت','tAll']].forEach(([k,id])=>{const c=el('div',null,null,'hc'),v=el('b',null,'','tb');v.id=id;c.append(v,el('small',null,k));top.append(c)});
+  B.append(top);
+  const reached=CP.map(([k],i)=>has(k)?i:-1),from=Math.max(-1,...reached),next=CP.slice(from+1).find(([k])=>!has(k));
+  const mark=(k,l)=>{addEv(k,l);drawTrip()};
+  if(next&&next[0]!=='home')btn('✓ وصلت: '+next[1],'opt2 go',()=>mark(...next));
+  btn('🏠 رجعت البيت، اقفل واعمل التقرير','opt2'+(next&&next[0]!=='home'?'':' go'),b=>{if(sure(b,'دوس تاني للتأكيد'))mark('home','الرجوع للبيت')});
+  const chips=el('div',null,null,'chips');CP.filter(([k])=>!has(k)&&k!=='home'&&(!next||k!==next[0])).forEach(([k,l])=>{const b=el('button',null,l);b.onclick=()=>mark(k,l);chips.append(b)});
+  B.append(el('p',null,'أو سجّل نقطة تانية:','hint'),chips);
+  const row=el('div',null,null,'wr'),own=el('input');own.placeholder='نقطة من عندك';own.id='tOwn';const ok=el('button',null,'سجّل','tool');
+  ok.onclick=()=>{const x=own.value.trim();if(x)mark('own',x)};row.append(own,ok);B.append(row);
+  B.append(el('h4',null,'اللي اتسجل'));
+  rowsOf(TR).slice().reverse().forEach(r=>{const c=el('div',null,null,'hc sr'),l=el('div',null,null,'sl');l.append(el('div',null,r.label),el('small',null,clock(r.at)));c.append(l,el('b',null,dur(r.d),'tb'));B.append(c)});
+  const s=el('div',null,null,'hc sr');s.append(el('div',null,'الخروج من البيت · '+clock(TR.start),'sl'));B.append(s);
+  if(TR.ev.length)btn('↩ امسح آخر نقطة','opt2',b=>{if(sure(b,'دوس تاني للتأكيد')){const e=TR.ev.pop();if(e.k==='lap'){P[e.m]=Math.max(0,e.n-1);store.set('adeya.laps',P)}saveT();drawLaps();drawTrip();tick()}});
+  btn('إلغاء التايمر','opt2',b=>{if(sure(b,'دوس تاني: هيتلغي التايمر ده')){store.set('adeya.trips',[...store.get('adeya.trips',[]),Object.assign({cancelled:true},TR,{end:Date.now()})]);TR=null;saveT();drawTrip();tick()}});
+  past();
+}
+const openTrip=()=>{$('lSay').hidden=true;$('lBox').hidden=true;drawTrip();tick();$('tPanel').hidden=false;$('tPanel').scrollTop=0};
+document.querySelectorAll('.tm').forEach(b=>b.onclick=openTrip);
+$('tClose').onclick=()=>$('tPanel').hidden=true;
+$('lGo').onclick=()=>{const k=P.mode+'start';addEv(k,CP.find(c=>c[0]===k)[1])};
+drawLaps();tick();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('./')).then(hit=>{
     if(!hit)return;const t=el('div','ready','✓ محفوظة على الموبايل، تشتغل من غير نت');document.body.append(t);setTimeout(()=>t.remove(),3500)}).catch(()=>{});
