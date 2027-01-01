@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-app="diwan" data-version="1.20.3">
+<html lang="en" data-app="diwan" data-version="1.64.0">
 <head>
   <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
@@ -31,6 +31,10 @@
     <main class="main" id="main" tabindex="-1"></main>
     <aside class="drawer" id="drawer" aria-label="Assistant" hidden></aside>
   </div>
+  <a class="actions-fab" href="#/journal" aria-label="Actions: everything you did, with Undo" title="Actions">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg>
+    <span>Actions</span>
+  </a>
   <button class="assistant-fab" id="assistant-fab" type="button" aria-label="Open the assistant (⌘J)">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
     <span>Assistant</span>

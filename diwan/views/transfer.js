@@ -26,7 +26,7 @@ import{api as k,html as p,raw as q,run as D,toast as L,statusLabel as j,parseTag
       <ul class="small muted tr-rules">
         <li>A row with the ID (or file code and name) of a job updates that job. Other rows become new jobs under the product they name.</li>
         <li>Empty cells change nothing. Group, Status, Responsible, Days left and Margin are for reading only.</li>
-        <li>You see what will change before anything does, and Undo is in the Journal.</li>
+        <li>You see what will change before anything does, and Undo is in Actions.</li>
       </ul>
       <input type="file" accept=".csv,text/csv" data-file>
       <div data-plan></div>
